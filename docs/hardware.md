@@ -120,7 +120,10 @@ the schematic changes.
 
 ## Open points
 
-- Final choice of every part (check datasheets, availability, price).
+- Output N-FET: no 40 V power-package part with guaranteed 3.3 V gate drive found yet,
+  see [components.md](components.md).
+- Final choice of every part (check datasheets, availability, price). Research results
+  are in [components.md](components.md).
 - Which of the proposed GPIOs are really exposed on the module.
 - Board size and enclosure.
 - Per-channel output clamp: needed or not.
