@@ -1,0 +1,50 @@
+# SPDX-FileCopyrightText: 2026 die.internauten.ch GmbH
+# SPDX-License-Identifier: MIT
+
+name: Hardware ERC/DRC
+
+on:
+  push:
+    paths:
+      - "hardware/**"
+      - ".github/workflows/hardware.yml"
+  pull_request:
+    paths:
+      - "hardware/**"
+      - ".github/workflows/hardware.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  erc-drc:
+    runs-on: ubuntu-latest
+    container: kicad/kicad:10.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run ERC and DRC
+        shell: bash
+        run: |
+          shopt -s nullglob
+          projects=(hardware/*.kicad_pro)
+          if [ ${#projects[@]} -eq 0 ]; then
+            echo "No KiCad project in hardware/ yet, nothing to check."
+            exit 0
+          fi
+          status=0
+          mkdir -p reports
+          for pro in "${projects[@]}"; do
+            base="${pro%.kicad_pro}"
+            name="$(basename "$base")"
+            kicad-cli sch erc --exit-code-violations --severity-all \
+              -o "reports/$name-erc.rpt" "$base.kicad_sch" || status=1
+            kicad-cli pcb drc --exit-code-violations --severity-all \
+              -o "reports/$name-drc.rpt" "$base.kicad_pcb" || status=1
+          done
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: erc-drc-reports
+          path: reports/
+          if-no-files-found: ignore

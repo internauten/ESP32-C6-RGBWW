@@ -1,0 +1,19 @@
+# ESP-IDF
+firmware/*/build/
+firmware/*/sdkconfig
+firmware/*/sdkconfig.old
+firmware/*/managed_components/
+firmware/*/dependencies.lock
+
+# KiCad
+hardware/*-backups/
+hardware/fp-info-cache
+hardware/*.kicad_prl
+*.bak
+*-bak
+_autosave-*
+~*.lck
+
+# OS / editor
+.DS_Store
+Thumbs.db

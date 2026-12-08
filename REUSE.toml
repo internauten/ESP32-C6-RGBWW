@@ -1,0 +1,26 @@
+version = 1
+
+# Hardware design files (KiCad schematic, PCB, libraries, fabrication data).
+# These cannot carry comment headers, so they are annotated here.
+[[annotations]]
+path = "hardware/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 die.internauten.ch GmbH"
+SPDX-License-Identifier = "CERN-OHL-P-2.0"
+
+# Everything else (firmware, documentation, repository metadata).
+[[annotations]]
+path = [
+    "README.md",
+    "CONTRIBUTING.md",
+    "LICENSE",
+    "REUSE.toml",
+    ".gitignore",
+    ".vscode/**",
+    ".github/**",
+    "docs/**",
+    "firmware/**",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 die.internauten.ch GmbH"
+SPDX-License-Identifier = "MIT"

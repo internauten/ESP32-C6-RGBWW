@@ -1,0 +1,68 @@
+# SPDX-FileCopyrightText: 2026 die.internauten.ch GmbH
+# SPDX-License-Identifier: MIT
+
+menu "RGBWW core"
+
+    menu "PWM outputs"
+
+        config RGBWW_PWM_FREQ_HZ
+            int "PWM frequency (Hz)"
+            default 4000
+            range 100 40000
+
+        config RGBWW_PWM_RESOLUTION_BITS
+            int "PWM resolution (bits)"
+            default 12
+            range 8 14
+
+        # Pin numbers are placeholders until the schematic is final.
+        config RGBWW_PWM_CH0_GPIO
+            int "Channel 0 GPIO (R)"
+            default 0
+
+        config RGBWW_PWM_CH1_GPIO
+            int "Channel 1 GPIO (G)"
+            default 1
+
+        config RGBWW_PWM_CH2_GPIO
+            int "Channel 2 GPIO (B)"
+            default 2
+
+        config RGBWW_PWM_CH3_GPIO
+            int "Channel 3 GPIO (W / warm white)"
+            default 3
+
+        config RGBWW_PWM_CH4_GPIO
+            int "Channel 4 GPIO (C / cold white)"
+            default 10
+
+    endmenu
+
+    menu "DIP switch"
+
+        # Switch closed = pin pulled to GND = bit set.
+        # DIP1..DIP2: protocol, DIP3..DIP5: LED mode.
+        # Pin numbers are placeholders until the schematic is final.
+        config RGBWW_DIP1_GPIO
+            int "DIP1 GPIO (protocol bit 0)"
+            default 4
+
+        config RGBWW_DIP2_GPIO
+            int "DIP2 GPIO (protocol bit 1)"
+            default 5
+
+        config RGBWW_DIP3_GPIO
+            int "DIP3 GPIO (mode bit 0)"
+            default 6
+
+        config RGBWW_DIP4_GPIO
+            int "DIP4 GPIO (mode bit 1)"
+            default 7
+
+        config RGBWW_DIP5_GPIO
+            int "DIP5 GPIO (mode bit 2)"
+            default 18
+
+    endmenu
+
+endmenu

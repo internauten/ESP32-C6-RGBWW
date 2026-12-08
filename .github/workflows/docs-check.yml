@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: 2026 die.internauten.ch GmbH
+# SPDX-License-Identifier: MIT
+
+name: Documentation check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  docs-updated:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Require documentation update for hardware/firmware changes
+        shell: bash
+        run: |
+          changed="$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")"
+          echo "$changed"
+          if echo "$changed" | grep -qE '^(hardware|firmware)/'; then
+            if ! echo "$changed" | grep -qE '^(docs/|README\.md$|firmware/README\.md$|hardware/README\.md$)'; then
+              echo "::error::Hardware or firmware changed, but no documentation was updated (docs/, README.md)."
+              exit 1
+            fi
+            if ! echo "$changed" | grep -qE '^docs/changelog\.md$'; then
+              echo "::error::Please add an entry to docs/changelog.md."
+              exit 1
+            fi
+          fi

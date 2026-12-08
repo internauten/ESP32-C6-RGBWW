@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 die.internauten.ch GmbH
+# SPDX-License-Identifier: MIT
+
+CONFIG_IDF_TARGET="esp32c6"
+
+# Flash: ESP32-C6-MINI-1 with 4 MB
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+
+# Partition table shared by all three projects
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="../partitions.csv"
+CONFIG_PARTITION_TABLE_FILENAME="../partitions.csv"
+
+# TODO: esp-zigbee-sdk configuration (Zigbee end device / router role, ...)

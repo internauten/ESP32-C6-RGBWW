@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 die.internauten.ch GmbH
+# SPDX-License-Identifier: MIT
+
+name: REUSE compliance
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  reuse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: fsfe/reuse-action@v5

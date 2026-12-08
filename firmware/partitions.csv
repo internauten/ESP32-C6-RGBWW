@@ -1,0 +1,14 @@
+# Shared partition table for loader, matter_app and zigbee_app.
+# All three projects must use this exact table, otherwise the loader
+# cannot find the application images.
+#
+# Layout assumes 4 MB flash (ESP32-C6-MINI-1). Sizes are placeholders and
+# must be revisited once the real image sizes are known.
+#
+# Name,    Type, SubType, Offset,   Size,     Flags
+nvs,       data, nvs,     0x9000,   0x6000,
+otadata,   data, ota,     0xf000,   0x2000,
+phy_init,  data, phy,     0x11000,  0x1000,
+factory,   app,  factory, 0x20000,  0x20000,
+ota_0,     app,  ota_0,   0x40000,  0x1A0000,
+ota_1,     app,  ota_1,   0x1E0000, 0x100000,
