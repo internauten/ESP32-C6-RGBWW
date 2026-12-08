@@ -26,6 +26,7 @@ Design notes for the ESP32-C6 RGBWW PWM controller.
 
 - [Hardware design](hardware.md): decisions, power stage, supply, GPIO assignment
 - [Component research](components.md): candidate parts and open issues
+- [Schematic plan](schematic-plan.md): sheets, nets, reference designators and values
 
 ## Planned sections
 

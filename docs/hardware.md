@@ -51,7 +51,7 @@ VIN 12 V / 24 V --[fuse]--[reverse-polarity P-FET]--+-- TVS
   Its clamping voltage is about 45 V, so every part behind it must withstand that.
   This drives the choice of the buck converter below.
 - **Bulk capacitance:** low-ESR electrolytic or polymer plus ceramics at the input,
-  rated for at least 35 V.
+  rated for at least 63 V (the TVS clamps at up to 45.4 V).
 
 ## 3.3 V supply
 
@@ -113,8 +113,8 @@ Decide after a first prototype.
 - BOOT button on GPIO9 (strapping pin) and RESET button on EN with an RC network.
 - USB-C receptacle with 5.1 kOhm resistors on both CC pins and an ESD protection
   device on D+/D- (e.g. USBLC6-2SC6 class). D+/D- go to GPIO13/GPIO12 (USB serial/JTAG).
-- Status LED (yellow or red, not green or blue: 3.3 V is too low for those) with a series resistor
-  of about 470 Ohm on GPIO23.
+- Status LED: yellow (Wurth WL-SMCW 0603, Vf about 2 V), series resistor of about 470 Ohm on GPIO23.
+  Green and blue do not work: 3.3 V is too low for them.
 
 ## Proposed GPIO assignment
 

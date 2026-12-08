@@ -8,6 +8,8 @@
 - Decided on two firmware images (Matter, Zigbee) selected by a DIP-switch loader.
 - Added ESP-IDF firmware scaffold: `loader`, `matter_app`, `zigbee_app`, shared `rgbww_core` component and partition table.
 - Restricted supply voltage to 12 V and 24 V (no 5 V), added undervoltage lockout.
+- Added project library with the LMR36006 symbol and VQFN-HR-12 footprint (`hardware/lib/`).
+- Added schematic plan (`docs/schematic-plan.md`), chose a yellow status LED, raised the bulk capacitor rating to 63 V.
 - Chose USB-C receptacle GCT USB4105-GF-A (DigiKey 2073-USB4105-GF-ACT-ND), specification checked.
 - Chose DIP switch CTS 218-6LPSRF (DigiKey 119-218-6LPSRFCT-ND), datasheet checked.
 - Researched DIP switch, tactile switches, status LED and USB-C connector (`docs/components.md`).

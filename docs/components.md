@@ -20,7 +20,7 @@ Status: `found` = figures seen in a listing, `open` = no suitable part found yet
 | USB-C receptacle | **GCT USB4105-GF-A** (DigiKey 2073-USB4105-GF-ACT-ND, cut tape) | chosen, specification Rev. A3 checked, KiCad footprint exists |
 | DIP switch | **CTS 218-6LPSRF** (DigiKey 119-218-6LPSRFCT-ND), 6 position, SMD, 1.27 mm | chosen, datasheet 218 Rev. F checked |
 | Tactile switch | Wurth WS-TASV 4.5 x 4.5 mm or E-Switch TL3305 | found |
-| Status LED | yellow or red 0603 (Wurth WL-SMCW); not green or blue | found |
+| Status LED | **yellow** 0603, Wurth WL-SMCW 150060YS75000 | chosen |
 | Gate rail `VG` | NPN follower + 9.1 V Zener, or small LDO | generic parts, not researched |
 | Module | ESP32-C6-MINI-1-N4 | pin table checked |
 
@@ -354,4 +354,3 @@ Design consequences:
 
 - Compare the KiCad footprints (USB4105, DIP switch, TO-252) with the manufacturer drawings. The gate driver,
   output FET, DIP switch and USB connector are chosen.
-- Decide the status LED colour.
