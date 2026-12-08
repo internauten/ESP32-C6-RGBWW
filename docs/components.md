@@ -12,7 +12,7 @@ Status: `found` = figures seen in a listing, `open` = no suitable part found yet
 |----------|-----------|--------|
 | 3.3 V buck | TI LMR36006 | found |
 | Reverse-polarity P-FET | Diodes DMP4013LFG (or the `Q` automotive variant) | found, check datasheet revision |
-| Output N-FET | needs Vds of 60 V (DMTH4007LK3 is only 40 V) with gate driver UCC27524A | 60 V part **open**, driver checked |
+| Output N-FET | Diodes DMTH6010LK3 (60 V, TO-252) or DMTH6005LK3Q, with gate driver UCC27524A | found, stock and gate charge to check |
 | Fuse | Schurter 3413.0327 (8 A, 1206, slow-blow) or Littelfuse 0458008 | found, check time-lag class |
 | Screw terminals | Molex 39544 (5.08 mm) or Phoenix Contact MKKDSNH 1.5 | found |
 | TVS diode | SMBJ28A (600 W, DO-214AA) | found, check manufacturer datasheet |
@@ -91,8 +91,8 @@ stage from a gate rail `VG` derived from VIN.
   than the load needs, because it has to be sized for the 10.7 V case. Use a Zener-referenced NPN
   emitter follower (for example 9.1 V Zener, `VG` about 8.4 V) or a small high-voltage LDO.
   Load on `VG`: about 2.5 mA (see the driver check below).
-- With 8.4 V at the gate, FETs specified at 4.5 V and 10 V work: DMTH4007LK3 guarantees at most
-  9.8 mOhm (4.5 V value), typically close to 7.3 mOhm. Loss at 6 A: at most 0.35 W.
+- With 8.4 V at the gate, FETs specified at 4.5 V and 10 V work. The 60 V choice is described in
+  the next section (DMTH6010LK3: at most 12 mOhm at 4.5 V, loss at 6 A at most 0.43 W).
 - Driver options (the 3.3 V GPIO must be a valid input):
   1. **Gate driver IC** with logic inputs that accept 3.3 V and a supply range covering about 10 V,
      for example the TI UCC27524A (dual). Three dual devices cover five channels (one output unused).
@@ -102,6 +102,26 @@ stage from a gate rail `VG` derived from VIN.
      output must be inverted in firmware (`output_invert`), and a pull-up current flows while the
      channel is off. Cheaper, slower.
 - Recommendation: option 1.
+
+### 60 V output FET
+
+The TVS clamp (45.4 V) rules out 40 V parts, see the TVS section. Candidates found by search
+(figures from listings, check the datasheets):
+
+| Part | Vds | Rds(on) max | Package | Notes |
+|------|-----|-------------|---------|-------|
+| Diodes DMTH6010LK3 | 60 V | 8 mOhm at 10 V, 12 mOhm at 4.5 V | TO-252 | Id 70 A (Tc), max Vgs(th) 3 V. DigiKey: out of stock, lead time about 40 weeks ([DigiKey](https://www.digikey.ca/en/products/detail/diodes-incorporated/DMTH6010LK3-13/5699732), [Diodes](https://www.diodes.com/part/view/DMTH6010LK3)) |
+| Diodes DMTH6005LK3Q | 60 V | 5.6 mOhm at 10 V, 10 mOhm at 4.5 V | TO-252 | AEC-Q101 automotive variant, 90 A ([Diodes](https://www.diodes.com/part/view/DMTH6005LK3Q)) |
+| Nexperia PSMN4R1-60YL | 60 V | 4.1 mOhm (test voltage not checked) | LFPAK56 | logic level ([Nexperia](https://www.nexperia.com/product/PSMN4R1-60YL)) |
+
+- **Choice:** Diodes DMTH6010LK3 as the reference part. Same TO-252 footprint family as the
+  40 V part considered before. Loss at 6 A with 12 mOhm: 0.43 W (typically less).
+- **Availability:** the long lead time is a problem. Keep DMTH6005LK3Q and the Nexperia part as
+  alternatives. All three fit if the footprint is a generic TO-252/DPAK pad (the LFPAK56 pad is
+  different). Check stock before the layout.
+- **Not found yet:** gate charge Qg of the chosen part. It is needed for the driver power estimate
+  and the gate resistor. Read it from the Diodes datasheet DS37355.
+- With 8.4 V gate drive the parts above are fully specified (their 4.5 V and 10 V values bracket it).
 
 ### Gate driver check: TI UCC27524A
 
@@ -132,7 +152,8 @@ Open points from the earlier list, now answered:
 - **Gate resistor and timing:** with 10 Ohm in series, the peak gate current is about 0.8 A, so the
   gate edge takes tens of nanoseconds. That is negligible at 4 kHz. A larger resistor (22 Ohm) slows
   the edges and reduces ringing and EMI. Start with 10 Ohm and tune on the prototype.
-- **Driver power:** gate-charge loss per channel is Qg x VDD x f = 29 nC x 8.4 V x 4 kHz, about 1 mW.
+- **Driver power:** gate-charge loss per channel is Qg x VDD x f. With an assumed gate charge of 30 nC
+  (check the FET datasheet): 30 nC x 8.4 V x 4 kHz, about 1 mW.
   The quiescent current is below 0.6 mA per device. Total load on `VG`: about 2.5 mA.
 - **Decoupling:** per the datasheet, a 0.1 uF ceramic as close as possible to VDD/GND of each driver,
   plus a low-ESR capacitor of about 1 uF in parallel close by.
@@ -182,7 +203,7 @@ section 3 and 4 (read from the PDF).
   [Littelfuse via DigiKey](https://www.digikey.com/en/products/detail/littelfuse-inc/SMBJ28A/286002)).
 - 28 V standoff is above the highest supply (24 V +10 % = 26.4 V), so it does not conduct in normal use.
 - **Conflict with the 40 V output FETs.** The TVS clamps at up to 45.4 V, and an output FET that is
-  switched off sees the full rail voltage between drain and source. A 40 V FET (DMTH4007LK3) can be
+  switched off sees the full rail voltage between drain and source. A 40 V FET (e.g. DMTH4007LK3) can be
   exceeded during a clamped surge. Options:
   1. Use **60 V output FETs** (and check the P-FET: with the FET on, its Vds is about 0 V, so its 40 V rating
      only matters if it is off, which is the reverse-polarity case, where the TVS clamps near -0.7 V).
