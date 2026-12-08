@@ -8,5 +8,5 @@ and put them in this folder.
 |------|--------|
 | TI UCC27524A (gate driver) | <https://www.ti.com/product/ucc27524a> |
 | TI LMR36006 (buck converter) | <https://www.ti.com/product/lmr36006> |
-| Diodes DMTH4007LK3 (N-FET) | <https://www.diodes.com/part/view/DMTH4007LK3> |
+| Diodes DMTH6005LK3 (N-FET) | <https://www.diodes.com/part/view/DMTH6005LK3> |
 | Diodes DMP4013LFG (P-FET) | <https://diodes.com/part/view/DMP4013LFGQ> |

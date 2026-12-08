@@ -12,7 +12,7 @@ Status: `found` = figures seen in a listing, `open` = no suitable part found yet
 |----------|-----------|--------|
 | 3.3 V buck | TI LMR36006 | found |
 | Reverse-polarity P-FET | Diodes DMP4013LFG (or the `Q` automotive variant) | found, check datasheet revision |
-| Output N-FET | **Diodes DMTH6005LK3-13** (60 V, TO-252, non-Q), available at digikey.ch, with gate driver UCC27524A | chosen, check datasheet (gate charge, 4.5 V Rds(on)) |
+| Output N-FET | **Diodes DMTH6005LK3-13** (60 V, TO-252), available at digikey.ch, with gate driver UCC27524A | chosen, datasheet DS38211 Rev. 3-2 checked |
 | Fuse | Schurter 3413.0327 (8 A, 1206, slow-blow) or Littelfuse 0458008 | found, check time-lag class |
 | Screw terminals | Molex 39544 (5.08 mm) or Phoenix Contact MKKDSNH 1.5 | found |
 | TVS diode | SMBJ28A (600 W, DO-214AA) | found, check manufacturer datasheet |
@@ -125,12 +125,29 @@ The TVS clamp (45.4 V) rules out 40 V parts, see the TVS section. Candidates fou
     suggests it as the in-stock substitute, with about 19,600 pieces listed
     ([DigiKey](https://www.digikey.ca/en/products/detail/diodes-incorporated/DMTH6005LK3-13/6010153)).
   - Nexperia PSMN4R1-60YL and PSMN5R6-60YL (LFPAK56) are listed as in production. No stock figures found.
-- **Choice (decided):** **Diodes DMTH6005LK3-13** (non-Q), confirmed available at digikey.ch. Same TO-252 footprint as the other Diodes parts, lower
-  Rds(on) than the DMTH6010LK3 (the 10 mOhm at 4.5 V and 5.6 mOhm at 10 V figures are the ones listed for the
-  `Q` variant, so confirm them for the non-Q part). Loss at 6 A with 10 mOhm: 0.36 W (typically less).
-  Fallback: Nexperia PSMN5R6-60YL (LFPAK56, different footprint, so decide before the layout).
-- **Not found yet:** gate charge Qg of the chosen part (read it from the Diodes datasheet) and the Rds(on)
-  of the Nexperia parts at 4.5 V (the datasheet excerpts show conditions at 5 V only).
+- **Choice (decided):** **Diodes DMTH6005LK3-13** (non-Q), confirmed available at digikey.ch.
+  Datasheet DS38211 Rev. 3-2 (read from the PDF, stored locally in `hardware/datasheets/`):
+
+  | Item | Value |
+  |------|-------|
+  | Vds / Vgs max | 60 V / +-20 V |
+  | Id | 90 A (Tc = 25 C), limited by the package |
+  | Rds(on) | 4.5 mOhm typ, 5.6 mOhm max at Vgs = 10 V (50 A); 5.6 / 7.2 mOhm at 6 V (20 A); 7.9 / 10 mOhm at 4.5 V (12.5 A) |
+  | Vgs(th) | 1 V min, 3 V max (250 uA): not suitable for direct 3.3 V drive, as expected |
+  | Gate charge Qg | 47.1 nC at 10 V, 23.1 nC at 4.5 V (Qgs 10.2 nC, Qgd 12.5 nC at 10 V) |
+  | Ciss / Coss / Crss | 2962 pF / 965 pF / 60 pF |
+  | Internal gate resistance | 0.66 Ohm |
+  | Thermal | RthJA 38 K/W (1 in2, 2 oz copper pad), RthJC 1.5 K/W, Tj max 175 C |
+  | Ordering | DMTH6005LK3-13, 2,500 pieces, tape and reel |
+
+- **At 8.4 V gate drive:** Rds(on) is at most 7.2 mOhm (the 6 V value, so a conservative bound). Loss at 6 A:
+  at most 6 A squared x 7.2 mOhm = 0.26 W. Temperature rise on a 1 in2 pad: about 10 K. With less copper,
+  plan for a larger pad and thermal vias under the drain tab.
+- **Earlier assumptions corrected:** the 10 mOhm at 4.5 V figure of the `Q` variant is confirmed for the
+  non-Q part. The Qg is 47 nC at 10 V and 23 nC at 4.5 V (interpolated at 8.4 V: about 40 nC), not 29 nC.
+- **Fallback:** Nexperia PSMN5R6-60YL (LFPAK56, different footprint). Not needed unless stock disappears.
+- **Pinout (TO-252, top view):** gate pin 1, drain pin 2 and the tab, source pin 3. Check the footprint
+  against the datasheet drawing.
 - With 8.4 V gate drive the parts above are fully specified (their 4.5 V and 10 V values bracket it).
 
 ### Gate driver check: TI UCC27524A
@@ -162,8 +179,9 @@ Open points from the earlier list, now answered:
 - **Gate resistor and timing:** with 10 Ohm in series, the peak gate current is about 0.8 A, so the
   gate edge takes tens of nanoseconds. That is negligible at 4 kHz. A larger resistor (22 Ohm) slows
   the edges and reduces ringing and EMI. Start with 10 Ohm and tune on the prototype.
-- **Driver power:** gate-charge loss per channel is Qg x VDD x f. With an assumed gate charge of 30 nC
-  (check the FET datasheet): 30 nC x 8.4 V x 4 kHz, about 1 mW.
+- **Driver power:** gate-charge loss per channel is Qg x VDD x f = 40 nC x 8.4 V x 4 kHz, about 1.3 mW
+  (DMTH6005LK3: Qg about 40 nC at 8.4 V, see the 60 V section). The five channels draw about
+  5 x 40 nC x 4 kHz = 0.8 mA from `VG`, plus the driver quiescent current. Total still about 2 to 3 mA.
   The quiescent current is below 0.6 mA per device. Total load on `VG`: about 2.5 mA.
 - **Decoupling:** per the datasheet, a 0.1 uF ceramic as close as possible to VDD/GND of each driver,
   plus a low-ESR capacitor of about 1 uF in parallel close by.
@@ -285,6 +303,5 @@ Generic parts, no research needed beyond the schematic calculation:
 ## Still to do before the schematic
 
 - Read the manufacturer datasheets for the chosen parts (footprints, ratings), especially
-  the DIP switch, USB4105 and the output FET (gate charge).
-- Read the DMTH6005LK3 datasheet: confirm Rds(on) at 4.5 V and gate charge.
+  the DIP switch and USB4105. The gate driver and the output FET are done.
 - Decide the status LED colour.

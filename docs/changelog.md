@@ -9,7 +9,7 @@
 - Added ESP-IDF firmware scaffold: `loader`, `matter_app`, `zigbee_app`, shared `rgbww_core` component and partition table.
 - Restricted supply voltage to 12 V and 24 V (no 5 V), added undervoltage lockout.
 - Researched DIP switch, tactile switches, status LED and USB-C connector (`docs/components.md`).
-- Chose 60 V output FET: DMTH6005LK3-13 (available at digikey.ch; DMTH6010LK3 is not available).
+- Chose 60 V output FET: DMTH6005LK3-13 (available at digikey.ch; DMTH6010LK3 is not available). Datasheet checked: Rds(on), gate charge and thermal figures added.
 - Researched input side (TVS, USB ESD and connector, LMR36006 component values, module pin table). GPIO10 is not exposed on the module, PWM channel 5 moved to GPIO14.
 - Added `hardware/datasheets/` for local manufacturer datasheets (ignored by Git).
 - Checked gate driver (UCC27524A) against its datasheet. Gate rail changed from a plain Zener clamp to a regulated 8.5 V rail.

@@ -83,7 +83,7 @@ N-FET requirements:
 
 - Vds of at least 60 V: the TVS clamps up to 45.4 V, and a 40 V part would be exceeded (see
   [components.md](components.md)). Strip wiring spikes add to that.
-- Rds(on) of 30 mOhm or less (reference part: DMTH6005LK3, about 10 mOhm max at 4.5 V), specified at 4.5 V and 10 V (the gate sees about 8.5 V). The gate is driven by a
+- Rds(on) of 30 mOhm or less (chosen part: DMTH6005LK3-13, at most 7.2 mOhm at 6 V and 5.6 mOhm at 10 V; the gate sees about 8.5 V). The gate is driven by a
   driver stage from a regulated gate rail `VG` (about 8.5 V), not directly from the ESP32,
   because no suitable 40 V power FET with 3.3 V specification exists (see [components.md](components.md)).
 - Power package with a thermal pad (DPAK, PowerPAK or similar), not SOT-23.
