@@ -216,7 +216,7 @@ The library tables `hardware/sym-lib-table` and `hardware/fp-lib-table` register
 ## Next steps
 
 1. Check the SRN4018-6R8M datasheet (Isat) and the ceramic capacitors' DC bias; decide the ripple strategy for `C2`.
-2. Generate the KiCad project and sheets (the `LMR36006` symbol and footprint and the DIP switch footprint exist in `hardware/lib/`).
-3. Draw the sheets in KiCad 10 and run the electrical rules check.
+2. **Done:** KiCad project and all five sheets generated, ERC without messages.
+3. Tidy the sheets in KiCad (arrange parts, add wires if wanted), check footprint pad mapping of `Q1` (PowerDI3333-8 pads 6 to 8) and start the PCB.
 4. Prototype: measure the ripple on `VIN` and the temperature of `C2` at full current.
 5. Update the GPIO tables if the schematic changes them (`firmware/components/rgbww_core/Kconfig`).
