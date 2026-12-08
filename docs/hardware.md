@@ -83,7 +83,7 @@ N-FET requirements:
 
 - Vds of at least 60 V: the TVS clamps up to 45.4 V, and a 40 V part would be exceeded (see
   [components.md](components.md)). Strip wiring spikes add to that.
-- Rds(on) of 30 mOhm or less (reference part: DMTH6010LK3, 12 mOhm max at 4.5 V), specified at 4.5 V and 10 V (the gate sees about 8.5 V). The gate is driven by a
+- Rds(on) of 30 mOhm or less (reference part: DMTH6005LK3, about 10 mOhm max at 4.5 V), specified at 4.5 V and 10 V (the gate sees about 8.5 V). The gate is driven by a
   driver stage from a regulated gate rail `VG` (about 8.5 V), not directly from the ESP32,
   because no suitable 40 V power FET with 3.3 V specification exists (see [components.md](components.md)).
 - Power package with a thermal pad (DPAK, PowerPAK or similar), not SOT-23.
@@ -113,7 +113,8 @@ Decide after a first prototype.
 - BOOT button on GPIO9 (strapping pin) and RESET button on EN with an RC network.
 - USB-C receptacle with 5.1 kOhm resistors on both CC pins and an ESD protection
   device on D+/D- (e.g. USBLC6-2SC6 class). D+/D- go to GPIO13/GPIO12 (USB serial/JTAG).
-- Status LED with a series resistor on a free GPIO.
+- Status LED (yellow or red, not green or blue: 3.3 V is too low for those) with a series resistor
+  of about 470 Ohm on GPIO23.
 
 ## Proposed GPIO assignment
 

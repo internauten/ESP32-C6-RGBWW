@@ -12,12 +12,15 @@ Status: `found` = figures seen in a listing, `open` = no suitable part found yet
 |----------|-----------|--------|
 | 3.3 V buck | TI LMR36006 | found |
 | Reverse-polarity P-FET | Diodes DMP4013LFG (or the `Q` automotive variant) | found, check datasheet revision |
-| Output N-FET | Diodes DMTH6010LK3 (60 V, TO-252) or DMTH6005LK3Q, with gate driver UCC27524A | found, stock and gate charge to check |
+| Output N-FET | **Diodes DMTH6005LK3-13** (60 V, TO-252, non-Q), available at digikey.ch, with gate driver UCC27524A | chosen, check datasheet (gate charge, 4.5 V Rds(on)) |
 | Fuse | Schurter 3413.0327 (8 A, 1206, slow-blow) or Littelfuse 0458008 | found, check time-lag class |
 | Screw terminals | Molex 39544 (5.08 mm) or Phoenix Contact MKKDSNH 1.5 | found |
 | TVS diode | SMBJ28A (600 W, DO-214AA) | found, check manufacturer datasheet |
 | USB ESD | ST USBLC6-2SC6 | found |
-| USB-C receptacle | 16-pin USB 2.0 type, 5.1 kOhm on CC1/CC2 | part not chosen |
+| USB-C receptacle | GCT USB4105-GF-A (16 pin, USB 2.0) | found, check current rating |
+| DIP switch | 6 position, SMD, 1.27 mm pitch (CTS 218-6LPSTJ class) | found |
+| Tactile switch | Wurth WS-TASV 4.5 x 4.5 mm or E-Switch TL3305 | found |
+| Status LED | yellow or red 0603 (Wurth WL-SMCW); not green or blue | found |
 | Gate rail `VG` | NPN follower + 9.1 V Zener, or small LDO | generic parts, not researched |
 | Module | ESP32-C6-MINI-1-N4 | pin table checked |
 
@@ -114,13 +117,20 @@ The TVS clamp (45.4 V) rules out 40 V parts, see the TVS section. Candidates fou
 | Diodes DMTH6005LK3Q | 60 V | 5.6 mOhm at 10 V, 10 mOhm at 4.5 V | TO-252 | AEC-Q101 automotive variant, 90 A ([Diodes](https://www.diodes.com/part/view/DMTH6005LK3Q)) |
 | Nexperia PSMN4R1-60YL | 60 V | 4.1 mOhm (test voltage not checked) | LFPAK56 | logic level ([Nexperia](https://www.nexperia.com/product/PSMN4R1-60YL)) |
 
-- **Choice:** Diodes DMTH6010LK3 as the reference part. Same TO-252 footprint family as the
-  40 V part considered before. Loss at 6 A with 12 mOhm: 0.43 W (typically less).
-- **Availability:** the long lead time is a problem. Keep DMTH6005LK3Q and the Nexperia part as
-  alternatives. All three fit if the footprint is a generic TO-252/DPAK pad (the LFPAK56 pad is
-  different). Check stock before the layout.
-- **Not found yet:** gate charge Qg of the chosen part. It is needed for the driver power estimate
-  and the gate resistor. Read it from the Diodes datasheet DS37355.
+- **Availability (DigiKey listings, cached pages, check live):**
+  - DMTH6010LK3-13: out of stock, lead time about 40 weeks.
+  - DMTH6005LK3Q-13 (automotive): out of stock in the Canadian listing, 40 weeks in the Australian one,
+    2,002 pieces in the Japanese one ([DigiKey CA](https://www.digikey.ca/en/products/detail/diodes-incorporated/DMTH6005LK3Q-13/6187360)).
+  - **DMTH6005LK3-13** (same part without the automotive qualification, 60 V, 90 A, TO-252-3): DigiKey Canada
+    suggests it as the in-stock substitute, with about 19,600 pieces listed
+    ([DigiKey](https://www.digikey.ca/en/products/detail/diodes-incorporated/DMTH6005LK3-13/6010153)).
+  - Nexperia PSMN4R1-60YL and PSMN5R6-60YL (LFPAK56) are listed as in production. No stock figures found.
+- **Choice (decided):** **Diodes DMTH6005LK3-13** (non-Q), confirmed available at digikey.ch. Same TO-252 footprint as the other Diodes parts, lower
+  Rds(on) than the DMTH6010LK3 (the 10 mOhm at 4.5 V and 5.6 mOhm at 10 V figures are the ones listed for the
+  `Q` variant, so confirm them for the non-Q part). Loss at 6 A with 10 mOhm: 0.36 W (typically less).
+  Fallback: Nexperia PSMN5R6-60YL (LFPAK56, different footprint, so decide before the layout).
+- **Not found yet:** gate charge Qg of the chosen part (read it from the Diodes datasheet) and the Rds(on)
+  of the Nexperia parts at 4.5 V (the datasheet excerpts show conditions at 5 V only).
 - With 8.4 V gate drive the parts above are fully specified (their 4.5 V and 10 V values bracket it).
 
 ### Gate driver check: TI UCC27524A
@@ -220,9 +230,13 @@ section 3 and 4 (read from the PDF).
 - Espressif's USB-C hardware guide: a device with USB 2.0 data uses a 16-pin (or 12-pin) receptacle,
   CC1 and CC2 each pulled down with 5.1 kOhm ([guide](https://docs.espressif.com/projects/esp-iot-solution/en/latest/usb/usb_overview/usb_typec_hardware_guide.html)).
   The ESP32-C6-DevKitC-1 schematic is a reference ([schematic](https://dl.espressif.com/dl/schematics/esp32-c6-devkitc-1-schematics.pdf)).
-- Connector part not chosen. Look for a 16-pin USB 2.0 SMD receptacle with through-hole shell tabs for
-  mechanical strength. Candidate families (not verified): GCT USB4105, Molex 2169900001 (mid-mount).
-  Check pin count and mounting style in the datasheet.
+- **Connector: GCT USB4105-GF-A.** USB Type-C receptacle for USB 2.0, 16 signal contacts (DigiKey counts
+  24 positions including 8 dummy shield contacts), right-angle top-mount SMT with through-hole shell
+  stakes for mechanical strength ([DigiKey](https://www.digikey.com/en/products/detail/gct/USB4105-GF-A/11198441),
+  [Farnell datasheet](https://www.farnell.com/datasheets/3187780.pdf)).
+  Listings disagree on the current rating (5 A vs 6.25 A) and mating cycles (10,000 vs 20,000).
+  Irrelevant here, because USB only carries data and the board draws no VBUS power. Check the
+  footprint against the GCT datasheet before layout.
 - VBUS is not connected to the 3.3 V supply (decision). Route VBUS only through a series resistor to a
   GPIO divider if USB detection is wanted, otherwise leave it unconnected apart from the ESD part.
 
@@ -236,8 +250,41 @@ Generic parts, no research needed beyond the schematic calculation:
 - Alternative: a small high-voltage LDO set to 8 V to 9 V.
 - Add the decoupling capacitors listed in the driver section.
 
-## Still to research
+## DIP switch
 
-- Choose a 60 V output FET (see TVS section).
-- DIP switch (6 positions, SMD or through hole) and tactile buttons.
-- Status LED.
+- 6-position SPST, SMD, half-pitch (1.27 mm). Candidates from the search:
+  [CTS 218-6LPSTJ](https://www.digikey.com/en/products/detail/cts-electrocomponents/218-6LPSTJ/5223857),
+  C&K TDA06H0SB1, CUI DS05-127-2-06BK-SMT-TR (9.19 x 5.4 x 2.4 mm), Littelfuse TDB06H0SB1R (2.3 mm high),
+  Omron A6H6102PM. Contact rating about 25 mA at 24 VDC, plenty for 3.3 V logic.
+- Choose by actuator type (raised actuators are easier to set with a fingernail or a small tool than
+  flush ones) and by the footprint. These are all listing figures, no manufacturer datasheet was read.
+- Silkscreen: label DIP1 to DIP6 and print the coding table from `firmware/README.md` next to the switch.
+- DIP6 stays unused (spare). Do not connect it, or tie it to a spare GPIO for later use.
+
+## Tactile switches (BOOT, RESET)
+
+- 4.5 x 4.5 mm SMD, rated 50 mA at 12 V DC:
+  [Wurth WS-TASV](https://www.we-online.com/en/components/products/TASV_4_5X4_5_SMD) (3.8 mm height,
+  1,000,000 cycles, -40 to +85 C) or the E-Switch TL3305 series
+  ([Mouser](https://www.mouser.in/en/new/e-switch/e-switch-TL3305-tactile-switch/), several heights).
+- C&K PTS647 and others are possible. The ratings are listing figures.
+- BOOT on GPIO9 to GND, RESET on EN to GND, with the RC network (EN pin must not float).
+
+## Status LED
+
+- **Do not use a green or blue LED.** Their forward voltage is about 3.2 to 3.5 V, so a 3.3 V GPIO cannot drive them.
+- Use **yellow or red**: Wurth WL-SMCW 0603. The datasheet for the yellow part (150060YS75003) gives
+  Vf 1.8 V min / 2.0 V typ / 2.4 V max at 20 mA, 30 mA continuous
+  ([datasheet](https://www.we-online.com/components/products/datasheet/150060YS75003.pdf)).
+  Red 0603 is listed at 2.4 V (150060SS75000, [RS](https://ie.rs-online.com/web/p/leds/1623741)).
+- Series resistor: about 470 Ohm for 2 to 3 mA from 3.3 V. That is bright enough for a status LED
+  and well inside the GPIO current limit.
+- If a green LED is wanted, drive it with a small N-FET or transistor from the 3.3 V rail and check
+  that the supply (3.3 V) minus Vf still leaves headroom for the resistor. Not recommended.
+
+## Still to do before the schematic
+
+- Read the manufacturer datasheets for the chosen parts (footprints, ratings), especially
+  the DIP switch, USB4105 and the output FET (gate charge).
+- Read the DMTH6005LK3 datasheet: confirm Rds(on) at 4.5 V and gate charge.
+- Decide the status LED colour.
