@@ -17,7 +17,7 @@ One hierarchical sheet per block, so each block fits on one page:
 | `supply` | 3.3 V buck, undervoltage lockout, gate rail `VG` | `U1`, `L1`, `C1..C12`, `R3..R12`, `Q2`, `D3` |
 | `mcu` | ESP32-C6-MINI-1, reset, boot, status LED, DIP switch | `U5`, `SW1..SW3`, `D5`, `R30..R40` |
 | `usb` | USB-C receptacle, ESD protection, CC resistors | `J3`, `U6`, `R41..R42` |
-| `outputs` | 3 gate drivers, 5 FETs, output terminal | `U2..U4`, `Q3..Q7`, `J2`, `R13..R27` |
+| `outputs` | 3 gate drivers, 5 FETs, output terminal | `U2..U4`, `Q3..Q7`, `J2`, `C14..C23`, `R13..R22` |
 
 ## Nets
 
@@ -51,7 +51,7 @@ not pull current through the fuse.
 | `D2` | Zener diode | 12 V | from gate (anode) to source (cathode): limits Vgs to -12 V |
 | `D1` | TVS SMBJ28A | 28 V standoff | `VIN` to GND, after `Q1` |
 | `C1` | capacitor | 4.7 uF, 100 V, X7R | at `VIN`, near the buck converter |
-| `C2` | capacitor | 100 uF, 63 V, electrolytic or polymer | bulk, at `VIN` |
+| `C2` | Panasonic EEE-FK1J101P | 100 uF, 63 V, electrolytic | bulk, at `VIN`, ripple current needs a decision, see [components.md](components.md) |
 
 Check: Zener current at 24 V is (24 - 12) / 47 kOhm = 0.26 mA. At 10.7 V input the Zener is
 off and Vgs = -10.7 V, which is inside the 13 mOhm specification.
@@ -67,12 +67,12 @@ Component values from the datasheet table "Typical external component values", 3
 | Ref | Part | Value | Notes |
 |-----|------|-------|-------|
 | `U1` | LMR36006BRNXR | VQFN-HR 12 | symbol `rgbww:LMR36006`, footprint `rgbww:VQFN-HR-12_2x3mm_P0.5mm_TI-RNX0012B` (project library `hardware/lib/`) |
-| `L1` | inductor | 6.8 uH, Isat at least 1.2 A | high-side current limit is 1 A typical, 1.2 A max |
+| `L1` | inductor, Bourns SRN4018-6R8M | 6.8 uH, Isat at least 1.2 A | footprint `Inductor_SMD:L_Bourns-SRN4018`, check Isat in the datasheet |
 | `C3` | capacitor | 4.7 uF, 100 V, X7R | input, close to `VIN` pins 2 and 10 |
 | `C4`, `C5` | capacitor | 220 nF, 100 V, X7R | input high-frequency, one at each `VIN` pin |
 | `C6` | capacitor | 100 nF | `BOOT` to `SW` |
 | `C7` | capacitor | 1 uF | `VCC` to GND |
-| `C8`, `C9` | capacitor | 15 uF, 10 V, X5R or X7R | output (minimum one) |
+| `C8`, `C9` | capacitor | 22 uF, 10 V, X7R, 1206 | output, check DC bias, see [components.md](components.md) |
 | `R3` | resistor | 100 kOhm | feedback, top (`+3V3` to `FB`) |
 | `R4` | resistor | 43.2 kOhm | feedback, bottom (`FB` to GND) |
 | `C10` | capacitor | 20 pF | feed-forward across `R3` |
@@ -173,6 +173,7 @@ unconnected (internal pull-up). `VDD` is `VG`.
 | `R18..R22` | resistor | 10 Ohm | gate series resistor, `OUTx` to `GATEx` |
 | `Q3..Q7` | DMTH6005LK3-13 | 60 V, 5.6 mOhm at 10 V | gate `GATEx`, drain `CHx`, source GND |
 | `J2` | screw terminal, 5.08 mm, 6 pole | `+V`, `CH1..CH5` | `+V` is `VIN` |
+| `C21..C23` | capacitor | 4.7 uF, 100 V, X7R, 1210 | `VIN` to GND, next to `J2` and the FETs; they take the fast PWM current edges so that the bulk capacitor `C2` sees less ripple |
 
 Footprint of `Q3..Q7`: `Package_TO_SOT_SMD:TO-252-2` (gate pad 1, drain tab, source pad 3), check against the
 Diodes drawing. A copper pour under the drain tab (with thermal vias) carries the heat, see the thermal figures
@@ -209,7 +210,8 @@ The library tables `hardware/sym-lib-table` and `hardware/fp-lib-table` register
 
 ## Next steps
 
-1. Decide the inductor (6.8 uH, 1.2 A or more) and the electrolytic or polymer capacitor.
+1. Check the SRN4018-6R8M datasheet (Isat) and the ceramic capacitors' DC bias; decide the ripple strategy for `C2`.
 2. Draw the DIP switch footprint (the `LMR36006` symbol and footprint exist in `hardware/lib/`).
 3. Draw the sheets in KiCad 10 and run the electrical rules check.
-4. Update the GPIO tables if the schematic changes them (`firmware/components/rgbww_core/Kconfig`).
+4. Prototype: measure the ripple on `VIN` and the temperature of `C2` at full current.
+5. Update the GPIO tables if the schematic changes them (`firmware/components/rgbww_core/Kconfig`).

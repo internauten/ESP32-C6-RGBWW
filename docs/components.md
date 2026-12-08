@@ -188,6 +188,58 @@ Open points from the earlier list, now answered:
 
 Alternative named by TI: UCC27624 (up to 30 V VDD). Not needed with an 8.4 V rail.
 
+## Inductor and capacitors of the buck converter
+
+Requirements come from the LMR36006 datasheet (see the buck section): 6.8 uH, saturation current at least the
+high-side current limit (1.2 A max), input 4.7 uF + 2 x 220 nF at 100 V, output 2 x 15 uF.
+
+### Inductor L1 (6.8 uH, Isat at least 1.2 A)
+
+| Part | Size | Rating in the listing | Notes |
+|------|------|-----------------------|-------|
+| **Bourns SRN4018-6R8M** | 4 x 4 x 1.8 mm | 6.8 uH, 1.5 A, 118 mOhm max | [DigiKey](https://www.digikey.com.mx/en/products/detail/bourns-inc/SRN4018-6R8M/3821521). KiCad footprint `Inductor_SMD:L_Bourns-SRN4018` exists. Listing does not say whether 1.5 A is Isat or Irms. |
+| Eaton SDCL1V4018-6R8M-R | 4018 | 6.8 uH, 1.5 A, 126 mOhm max, Isat 1.6 A | [DigiKey](https://www.digikey.com.br/en/products/detail/eaton-electronics-division/SDCL1V4018-6R8M-R/14564380). Lead time about 27 weeks. |
+| Wurth 744042006 | 1919 | 6.8 uH, Irms 1.5 A, Isat 1.2 A, 100 mOhm max | [DigiKey](https://www.digikey.ca/en/products/detail/würth-elektronik/744042006/1638427). Isat equals the current limit, too little margin. |
+
+- **Choice:** Bourns SRN4018-6R8M (footprint available, common). **Check the datasheet:** the saturation current
+  (Isat, 30 % drop) must be at least 1.2 A. If it is lower, take the Eaton part.
+- Loss: at 0.6 A load, 0.6 A squared x 0.118 Ohm = 42 mW. Negligible.
+
+### Input capacitors C3, C4, C5 (ceramic, 100 V)
+
+- 4.7 uF, 100 V, X7R, 1210: KEMET C1210C475M1R2C7186 (+-20 %), KYOCERA AVX 12101C475K4Z2A (+-10 %, AEC-Q200)
+  ([RS](https://uk.rs-online.com/web/p/mlccs-multilayer-ceramic-capacitors/7696904P)).
+- The TDK C3225X7S2A475K200AE has X7S dielectric, not X7R. It works, but its temperature range is smaller.
+- 220 nF, 100 V, X7R, 0603 or 0805: any common part. KiCad footprints `C_0603_1608Metric` / `C_0805_2012Metric` exist.
+- **Open:** DC bias derating at 24 V. No figures found in the search. Look at the manufacturer's DC bias tool
+  and keep at least 2 uF effective.
+
+### Output capacitors C8, C9 (15 uF, 10 V)
+
+- No search result for 15 uF / 10 V. The datasheet table shows 2 x 15 uF as the nominal value and 1 x 15 uF as the minimum.
+- **Plan:** two X7R capacitors of 22 uF, 10 V, 1206 (`C_1206_3216Metric`), so that the effective capacitance at
+  3.3 V stays above 15 uF in total. **Open:** check the DC bias curve of the chosen part (X7R in this size
+  loses a lot at 3.3 V).
+
+### Bulk capacitor C2 (100 uF, 63 V)
+
+- **Panasonic EEE-FK1J101P:** aluminium electrolytic, 100 uF, 63 V, 10 x 10.2 mm SMD, -55 to +105 C, 2000 h life,
+  AEC-Q200, ESR about 0.35 Ohm (one listing, the other has a unit error), ripple current about 400 mA at 100 kHz
+  ([Panasonic](https://na.industrial.panasonic.com/products/capacitors/lineup/aluminum-electrolytic-capacitors/series/88994/model/89414),
+  [element14](https://my.element14.com/panasonic/eeefk1j101p/cap-100-f-63v-radial-smd/dp/9696040)).
+  It is an electrolytic, not a polymer part. KiCad footprint `Capacitor_SMD:CP_Elec_10x10` (check the 10.2 mm
+  height against `CP_Elec_10x10.5`).
+- **Ripple current needs a decision.** The LED current is switched at 4 kHz. If the supply cable is inductive,
+  the bulk capacitor carries the pulsed LED current: for a 6 A square wave at 50 % duty the RMS current is
+  6 A x sqrt(0.5 x 0.5) = 3 A, much more than 0.4 A. Options:
+  1. Use a hybrid polymer or low-ESR capacitor with a ripple current of 1 A or more.
+  2. Add several 4.7 uF / 100 V ceramics near the output stage (they take the fast edges), keep one electrolytic
+     for the 4 kHz content.
+  3. Limit the maximum current in the firmware (power limit) so that the worst case is lower.
+  **Decision: option 2.** Panasonic EEE-FK1J101P as `C2` plus three 4.7 uF / 100 V X7R 1210 ceramics (`C21` to `C23`)
+  near the output terminal and the output FETs. Measure the supply ripple and the capacitor temperature on the
+  prototype with all channels at full current; revisit if the electrolytic gets warm.
+
 ## Fuse
 
 - Schurter 3413.0327 series: 8 A, 1206, 32 V AC / 63 V DC, slow-blow according to distributor listings
@@ -352,5 +404,7 @@ Design consequences:
 
 ## Still to do before the schematic
 
+- Check the SRN4018-6R8M datasheet (Isat) and the DC bias of the ceramic capacitors.
+- Prototype: measure the ripple on `VIN` and the temperature of `C2` at full current.
 - Compare the KiCad footprints (USB4105, DIP switch, TO-252) with the manufacturer drawings. The gate driver,
   output FET, DIP switch and USB connector are chosen.
