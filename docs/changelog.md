@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added KiCad project (`hardware/rgbww.kicad_pro`), root sheet and the `power_in` sheet (ERC clean).
 - Initial repository scaffold: README, licenses, directory layout.
 - Documented SPDX header convention in CONTRIBUTING.md.
 - Recorded design decisions (common anode, DIP-switch protocol selection, no current measurement).

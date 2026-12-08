@@ -1,0 +1,64 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "8a2d4e10-5c63-4b9e-a7f3-1d2e3c4b5a60")
+	(paper "A4")
+	(title_block
+		(title "ESP32-C6 RGBWW PWM controller")
+		(company "die.internauten.ch GmbH")
+	)
+	(lib_symbols)
+	(sheet
+		(at 30 40)
+		(size 40 25)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "cf4b63e9-081e-537d-86c9-b08e261cc864")
+		(property "Sheetname" "power_in"
+			(at 30 39.3 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power_in.kicad_sch"
+			(at 30 65.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "rgbww"
+				(path "/8a2d4e10-5c63-4b9e-a7f3-1d2e3c4b5a60"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)
