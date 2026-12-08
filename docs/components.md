@@ -12,7 +12,7 @@ Status: `found` = figures seen in a listing, `open` = no suitable part found yet
 |----------|-----------|--------|
 | 3.3 V buck | TI LMR36006 | found |
 | Reverse-polarity P-FET | Diodes DMP4013LFG (or the `Q` automotive variant) | found, check datasheet revision |
-| Output N-FET | none yet | **open**, see below |
+| Output N-FET | Diodes DMTH4007LK3 with gate driver (e.g. UCC27524 class) | found, driver not yet checked |
 | Fuse | Schurter 3413.0327 (8 A, 1206, slow-blow) or Littelfuse 0458008 | found, check time-lag class |
 | Screw terminals | Molex 39544 (5.08 mm) or Phoenix Contact MKKDSNH 1.5 | found |
 | TVS diode | SMBJ28A class | not researched |
@@ -24,7 +24,8 @@ Status: `found` = figures seen in a listing, `open` = no suitable part found yet
 - Input range 4.2 V to 60 V (recommended operating), transients up to 66 V, output current up to 0.6 A,
   output 1 V to 57 V ([TI product page](https://www.ti.com/product/lmr36006),
   [datasheet SNVSB48C](https://ti.com/lit/pdf/snvsb48)).
-- Works from 5 V input (minus the drop of the reverse-polarity FET) and survives the TVS clamping voltage (about 45 V).
+- Input range covers the 12 V / 24 V supply (about 10.8 V to 26.4 V) and survives the TVS clamping voltage (about 45 V).
+  Use the enable pin with a divider as undervoltage lockout (on at about 9 V).
 - The standard part uses an adjustable output with a 1 V feedback reference
   ([electrical characteristics](https://ti.com/document-viewer/lit/html/SNVSB48C/electrical-characteristics-a-1474342139-electchar)),
   so 3.3 V needs a resistor divider. The automotive `-Q1` variant lists a fixed 3.3 V option
@@ -37,35 +38,46 @@ Status: `found` = figures seen in a listing, `open` = no suitable part found yet
 - 40 V P-channel, gate-source limit +-20 V, 13 mOhm max at Vgs = -10 V, 18 mOhm max at Vgs = -4.5 V,
   -10.3 A at Ta = 25 C, PowerDI3333-8
   ([Diodes product page](https://diodes.com/part/view/DMP4013LFGQ)).
-- Loss at 6 A: about 0.47 W at 13 mOhm (24 V input, gate clamped to about -10 V) and about 0.65 W at 18 mOhm
-  (5 V input). The PowerDI3333 needs a generous copper area for the drain.
+- Loss at 6 A: about 0.47 W at 13 mOhm (gate clamped to about -10 V, the same at 12 V and 24 V).
+  The PowerDI3333 needs a generous copper area for the drain.
 - The gate must be clamped (Zener, about 10 to 12 V), because 24 V exceeds the +-20 V limit.
 - One copy of the datasheet is marked "Advance Information": use the current revision from Diodes.
 - Alternative with lower resistance: DMP4006SPSW (5.2 mOhm at 10 V, package not checked).
 
-## Output N-FET: no suitable part found yet
+## Output N-FET: use a gate driver stage
 
-Requirement from [hardware.md](hardware.md): 40 V, fully on at 3.3 V gate drive, power package.
+Requirement from [hardware.md](hardware.md): 40 V, low Rds(on) at 6 A, power package.
 
-- **Diodes DMTH4007LK3 (TO-252) does not fit as a direct 3.3 V drive.** It has 7.3 mOhm at 10 V and
-  9.8 mOhm at 4.5 V, but the maximum gate threshold is 3 V
-  ([Diodes product page](https://www.diodes.com/part/view/DMTH4007LK3)). At 3.3 V it is not guaranteed to be on.
-- Most 40 V logic-level parts are only specified at 4.5 V or 10 V. Parts specified at 2.5 V are
-  rare in this voltage class. The search found no 40 V power-package part with Rds(on) at 2.5 V.
-- Other results (not checked in detail): onsemi FDD9407L-F085 (logic level, listed as obsolete),
-  Diodes DMN4030LK3 (30 mOhm at 10 V only).
+**Result of the search:** no 40 V power-package N-FET with Rds(on) specified at 2.5 V or 3.3 V was found.
 
-Options:
+- Vishay's 2.5 V-rated PowerPAK part SiR5234DP is only a 23 V device
+  ([datasheet](https://www.vishay.com/docs/61889/sir5234dp.pdf)).
+- Vishay's 40 V parts are specified at 10 V and 4.5 V. The newest 40 V Gen IV family is aimed at
+  the opposite goal: a minimum threshold above 2.5 V against false triggering
+  ([Power Electronics News](https://www.powerelectronicsnews.com/vishay-launches-40-v-trenchfet-gen-iv-mosfets/)).
+- Nexperia 40 V logic-level parts (e.g. BUK9M3R3-40H, BUK9Y6R5-40H, PSMN3R2-40YLD) are optimised
+  for 4.5 V gate drive, not 3.3 V ([Nexperia](https://www.nexperia.com/pip/BUK9M3R3-40H)).
+- Diodes DMTH4007LK3 (TO-252): 7.3 mOhm at 10 V, 9.8 mOhm at 4.5 V, but maximum gate threshold 3 V.
+  Not guaranteed on at 3.3 V ([Diodes](https://www.diodes.com/part/view/DMTH4007LK3)).
 
-1. **Find a FET with Rds(on) specified at 2.5 V or 3.3 V.** Filter the parametric tables of
-   Vishay, Nexperia, Infineon and onsemi: Vds 40 V, Vgs(th) max 1.5 V or lower, Rds(on) at 2.5 V, DPAK or PowerPAK.
-2. **Add a gate driver stage** (about 5 V gate drive, e.g. a buffer or a small driver per channel),
-   then use any 4.5 V-specified 40 V FET such as the DMTH4007LK3. A 5 V rail is a problem when VIN
-   is 5 V: a buck converter cannot make 5 V from 5 V. Gate drive would need a boost or charge pump.
-3. **Use a lower Vds** (30 V class, more common at 2.5 V) and add a clamp. Only acceptable if the
-   supply never exceeds about 24 V plus margin. This is not recommended because of spikes.
+**Decision: do not drive the FET gates directly from the ESP32.** Drive them with a gate-driver
+stage from a gate rail `VG` derived from VIN.
 
-Recommendation: try option 1 first. This is the main open item for the schematic.
+- `VG` = VIN (after the reverse-polarity FET), clamped to about 10 V. A resistor plus a 10 V
+  Zener diode from VIN is enough, because the gate charge current is tiny (about 1 mA per channel at
+  4 kHz). With only 12 V and 24 V supported, VIN is at least about 10.8 V, so `VG` stays at about 10 V.
+- With 10 V at the gate, any 40 V FET specified at 10 V works, for example DMTH4007LK3 at 7.3 mOhm
+  max. Loss at 6 A: about 0.26 W.
+- Driver options (the 3.3 V GPIO must be a valid input):
+  1. **Gate driver IC** with logic inputs that accept 3.3 V and a supply range covering about 10 V,
+     for example the TI UCC27524 (dual) class. Three dual devices cover five channels.
+     Non-inverting, no firmware change. Input thresholds and supply range are not yet checked.
+  2. **Discrete inverter per channel**: small logic-level N-FET pulls the gate low, a pull-up
+     resistor (about 4.7 kOhm) to `VG` pulls it high. This inverts the signal, so the LEDC
+     output must be inverted in firmware (`output_invert`), and a pull-up current flows while the
+     channel is off. Cheaper, slower.
+- Recommendation: option 1. Verify the driver datasheet (input thresholds at 3.3 V, supply
+  range, package) before placing it.
 
 ## Fuse
 

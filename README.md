@@ -5,10 +5,10 @@ A module for driving RGB, RGBW, RGB+CCT, single-colour and CCT LED strips.
 ## Features
 
 - 5 channels
-- Input voltage 5 V, 12 V or 24 V
+- Input voltage 12 V or 24 V (nominal), no 5 V operation
 - Max. total current 6 A
 - Max. single-channel current 6 A
-- Max. connected power: 30 W @ 5 V DC, 72 W @ 12 V DC, 144 W @ 24 V DC
+- Max. connected power: 72 W @ 12 V DC, 144 W @ 24 V DC
 - Common-Anode (+)
 - Control via Wi-Fi (Matter), Zigbee and Thread (selectable via DIP switch)
 - Mode (RGB, etc.) selectable via radio protocol or DIP switch

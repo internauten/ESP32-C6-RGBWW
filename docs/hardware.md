@@ -22,7 +22,7 @@ Not decided yet: board size and enclosure.
 ## Block diagram
 
 ```text
-VIN 5..24 V --[fuse]--[reverse-polarity P-FET]--+-- TVS
+VIN 12 V / 24 V --[fuse]--[reverse-polarity P-FET]--+-- TVS
                                                 |
                                 +---------------+---------------+
                                 |                               |
@@ -35,7 +35,9 @@ VIN 5..24 V --[fuse]--[reverse-polarity P-FET]--+-- TVS
 
 ## Power input
 
-- **Current budget:** 6 A total, so 30 W at 5 V, 72 W at 12 V and 144 W at 24 V.
+- **Supply voltage:** 12 V or 24 V nominal (about 10.8 V to 26.4 V including tolerance). 5 V is not
+  supported, see the undervoltage lockout below.
+- **Current budget:** 6 A total, so 72 W at 12 V and 144 W at 24 V.
 - **Fuse:** a fuse rated for 24 V DC or more, with a rating above 6 A so that normal
   operation does not stress it (about 8 A, slow-blow). Check the DC voltage rating
   and the hold current at the board's operating temperature. With no current
@@ -57,21 +59,32 @@ VIN 5..24 V --[fuse]--[reverse-polarity P-FET]--+-- TVS
 - The buck converter must accept the TVS clamping voltage (about 45 V) at its input
   without damage. A part limited to 28 V is **not** sufficient.
 - Candidates to check: TI LMR36006 (60 V, 600 mA) or a similar 60 V part. Verify
-  minimum input voltage (must work from 5 V), output current and the inductor and
+  minimum input voltage (must work from about 10 V), output current and the inductor and
   capacitor values from the datasheet.
 - Add a small bulk capacitor near the module (22 uF or more) for Wi-Fi transmit bursts.
 
+## Undervoltage lockout
+
+The board must stay off if the supply is too low (for example someone connects 5 V). With a
+gate voltage below about 8 V the output FETs are only partly on and can overheat at 6 A.
+
+- Resistor divider from VIN to the enable pin of the buck converter, switching on at about 9 V
+  (with hysteresis if the part provides it). Below that the 3.3 V rail, and with it the ESP32
+  and the gate drivers, stay off.
+- The UVLO of the gate driver is a second barrier, not the first.
+
 ## Output stage (5 channels)
 
-Each channel: GPIO -> series resistor (about 100 Ohm) -> gate; pull-down at the gate
-(about 10 kOhm) so the output stays off while the ESP32 boots; N-FET low-side;
+Each channel: GPIO -> gate driver input (pull-down at the input, about 10 kOhm, so the output
+stays off while the ESP32 boots) -> series resistor (about 10 Ohm) -> gate of the low-side N-FET;
 drain to the channel terminal.
 
 N-FET requirements:
 
 - Vds of at least 40 V (24 V plus spikes from long, inductive strip wiring).
-- Fully enhanced at a gate voltage of 3.3 V: check that Rds(on) is **specified at
-  Vgs of 2.5 V or 3.3 V**, with 30 mOhm or less. Do not rely on a 10 V rating.
+- Rds(on) specified at a gate voltage of 10 V, 30 mOhm or less. The gate is driven by a
+  driver stage from a gate rail `VG` (VIN clamped to about 10 V), not directly from the ESP32,
+  because no suitable 40 V power FET with 3.3 V specification exists (see [components.md](components.md)).
 - Power package with a thermal pad (DPAK, PowerPAK or similar), not SOT-23.
 - Loss at 6 A with 20 mOhm is I^2 R = 0.72 W for one channel. Since the total is
   limited to 6 A, the worst case for the whole board stays near that value.
@@ -120,7 +133,8 @@ the schematic changes.
 
 ## Open points
 
-- Output N-FET: no 40 V power-package part with guaranteed 3.3 V gate drive found yet,
+- Undervoltage lockout threshold (about 9 V) and divider values, see below.
+- Gate driver stage: choose and verify the driver (UCC27524 class) and the `VG` clamp,
   see [components.md](components.md).
 - Final choice of every part (check datasheets, availability, price). Research results
   are in [components.md](components.md).
