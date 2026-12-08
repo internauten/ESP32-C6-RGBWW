@@ -17,3 +17,7 @@ _autosave-*
 # OS / editor
 .DS_Store
 Thumbs.db
+
+# Manufacturer datasheets (third-party copyright, keep local, link in docs instead)
+hardware/datasheets/*
+!hardware/datasheets/README.md

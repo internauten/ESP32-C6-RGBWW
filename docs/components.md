@@ -63,21 +63,59 @@ Requirement from [hardware.md](hardware.md): 40 V, low Rds(on) at 6 A, power pac
 **Decision: do not drive the FET gates directly from the ESP32.** Drive them with a gate-driver
 stage from a gate rail `VG` derived from VIN.
 
-- `VG` = VIN (after the reverse-polarity FET), clamped to about 10 V. A resistor plus a 10 V
-  Zener diode from VIN is enough, because the gate charge current is tiny (about 1 mA per channel at
-  4 kHz). With only 12 V and 24 V supported, VIN is at least about 10.8 V, so `VG` stays at about 10 V.
-- With 10 V at the gate, any 40 V FET specified at 10 V works, for example DMTH4007LK3 at 7.3 mOhm
-  max. Loss at 6 A: about 0.26 W.
+- `VG` is a regulated gate rail of about 8.5 V, derived from VIN (after the reverse-polarity FET).
+  VIN is at least about 10.7 V (12 V minus 10 % minus the FET drop) and up to 26.4 V.
+  A plain resistor plus Zener from VIN is **not** a good choice: at 24 V it would burn much more power
+  than the load needs, because it has to be sized for the 10.7 V case. Use a Zener-referenced NPN
+  emitter follower (for example 9.1 V Zener, `VG` about 8.4 V) or a small high-voltage LDO.
+  Load on `VG`: about 2.5 mA (see the driver check below).
+- With 8.4 V at the gate, FETs specified at 4.5 V and 10 V work: DMTH4007LK3 guarantees at most
+  9.8 mOhm (4.5 V value), typically close to 7.3 mOhm. Loss at 6 A: at most 0.35 W.
 - Driver options (the 3.3 V GPIO must be a valid input):
   1. **Gate driver IC** with logic inputs that accept 3.3 V and a supply range covering about 10 V,
-     for example the TI UCC27524 (dual) class. Three dual devices cover five channels.
-     Non-inverting, no firmware change. Input thresholds and supply range are not yet checked.
+     for example the TI UCC27524A (dual). Three dual devices cover five channels (one output unused).
+     Non-inverting, no firmware change. Checked against the datasheet, see below.
   2. **Discrete inverter per channel**: small logic-level N-FET pulls the gate low, a pull-up
      resistor (about 4.7 kOhm) to `VG` pulls it high. This inverts the signal, so the LEDC
      output must be inverted in firmware (`output_invert`), and a pull-up current flows while the
      channel is off. Cheaper, slower.
-- Recommendation: option 1. Verify the driver datasheet (input thresholds at 3.3 V, supply
-  range, package) before placing it.
+- Recommendation: option 1.
+
+### Gate driver check: TI UCC27524A
+
+Source: TI datasheet SLUSBP4C (June 2024), read from the PDF (stored locally in `hardware/datasheets/`, not in the repository)
+([TI product page](https://www.ti.com/product/ucc27524a)).
+
+| Item | Value | Verdict |
+|------|-------|---------|
+| Type | dual low-side driver, 5 A source / 5 A sink, non-inverting inputs | fine |
+| Supply VDD | 4.5 V to 18 V (recommended operating conditions) | 8.4 V rail fits |
+| Input high threshold | 1.8 / 2.0 / 2.3 V min/typ/max (DGN package) | 3.3 V always reads as high |
+| Input low threshold | 0.8 / 1.0 / 1.2 V (DGN package) | 0 V always reads as low |
+| Input range | -2 V to 18 V | 3.3 V is fine |
+| `INx` floating | output held low, internal pull-down about 120 kOhm | safe at power-up, keep the external 10 kOhm anyway |
+| `ENx` floating | channel enabled, internal pull-up about 200 kOhm | leave `ENx` open or tie high |
+| VDD UVLO | rising 3.8 / 4.1 / 4.4 V, falling 3.5 / 3.8 / 4.1 V (DGN) | does **not** replace the undervoltage lockout of the board |
+| Rise / fall time | 10 ns / 14 ns max at 1.8 nF load (DGN) | far faster than needed at 4 kHz |
+| Propagation delay | 17 ns typ, 27 ns max | irrelevant for PWM at 4 kHz |
+| Packages | DGN (HVSSOP-8 with thermal pad), D (SOIC-8) | use SOIC-8 (`D`): easy to solder and inspect |
+
+Pinout (both packages): 1 `ENA`, 2 `INA`, 3 `GND`, 4 `INB`, 5 `OUTB`, 6 `VDD`, 7 `OUTA`, 8 `ENB`.
+
+Open points from the earlier list, now answered:
+
+- **Pull-up/pull-down:** `INx` has an internal pull-down (outputs low when floating), `ENx` an
+  internal pull-up (enabled when floating). `ENx` stays unconnected.
+- **Non-A part:** not needed. The design uses the UCC27524A, whose range (4.5 V to 18 V) is confirmed.
+- **Gate resistor and timing:** with 10 Ohm in series, the peak gate current is about 0.8 A, so the
+  gate edge takes tens of nanoseconds. That is negligible at 4 kHz. A larger resistor (22 Ohm) slows
+  the edges and reduces ringing and EMI. Start with 10 Ohm and tune on the prototype.
+- **Driver power:** gate-charge loss per channel is Qg x VDD x f = 29 nC x 8.4 V x 4 kHz, about 1 mW.
+  The quiescent current is below 0.6 mA per device. Total load on `VG`: about 2.5 mA.
+- **Decoupling:** per the datasheet, a 0.1 uF ceramic as close as possible to VDD/GND of each driver,
+  plus a low-ESR capacitor of about 1 uF in parallel close by.
+
+Alternative named by TI: UCC27624 (up to 30 V VDD). Not needed with an 8.4 V rail.
 
 ## Fuse
 

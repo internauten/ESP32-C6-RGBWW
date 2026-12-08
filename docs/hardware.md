@@ -82,8 +82,8 @@ drain to the channel terminal.
 N-FET requirements:
 
 - Vds of at least 40 V (24 V plus spikes from long, inductive strip wiring).
-- Rds(on) specified at a gate voltage of 10 V, 30 mOhm or less. The gate is driven by a
-  driver stage from a gate rail `VG` (VIN clamped to about 10 V), not directly from the ESP32,
+- Rds(on) of 30 mOhm or less, specified at 4.5 V and 10 V (the gate sees about 8.5 V). The gate is driven by a
+  driver stage from a regulated gate rail `VG` (about 8.5 V), not directly from the ESP32,
   because no suitable 40 V power FET with 3.3 V specification exists (see [components.md](components.md)).
 - Power package with a thermal pad (DPAK, PowerPAK or similar), not SOT-23.
 - Loss at 6 A with 20 mOhm is I^2 R = 0.72 W for one channel. Since the total is
@@ -134,7 +134,7 @@ the schematic changes.
 ## Open points
 
 - Undervoltage lockout threshold (about 9 V) and divider values, see below.
-- Gate driver stage: choose and verify the driver (UCC27524 class) and the `VG` clamp,
+- Gate rail `VG`: component values of the regulator (Zener plus NPN follower or small LDO),
   see [components.md](components.md).
 - Final choice of every part (check datasheets, availability, price). Research results
   are in [components.md](components.md).
