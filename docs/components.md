@@ -17,8 +17,8 @@ Status: `found` = figures seen in a listing, `open` = no suitable part found yet
 | Screw terminals | Molex 39544 (5.08 mm) or Phoenix Contact MKKDSNH 1.5 | found |
 | TVS diode | SMBJ28A (600 W, DO-214AA) | found, check manufacturer datasheet |
 | USB ESD | ST USBLC6-2SC6 | found |
-| USB-C receptacle | GCT USB4105-GF-A (16 pin, USB 2.0) | found, check current rating |
-| DIP switch | 6 position, SMD, 1.27 mm pitch (CTS 218-6LPSTJ class) | found |
+| USB-C receptacle | **GCT USB4105-GF-A** (DigiKey 2073-USB4105-GF-ACT-ND, cut tape) | chosen, specification Rev. A3 checked, KiCad footprint exists |
+| DIP switch | **CTS 218-6LPSRF** (DigiKey 119-218-6LPSRFCT-ND), 6 position, SMD, 1.27 mm | chosen, datasheet 218 Rev. F checked |
 | Tactile switch | Wurth WS-TASV 4.5 x 4.5 mm or E-Switch TL3305 | found |
 | Status LED | yellow or red 0603 (Wurth WL-SMCW); not green or blue | found |
 | Gate rail `VG` | NPN follower + 9.1 V Zener, or small LDO | generic parts, not researched |
@@ -248,13 +248,32 @@ section 3 and 4 (read from the PDF).
 - Espressif's USB-C hardware guide: a device with USB 2.0 data uses a 16-pin (or 12-pin) receptacle,
   CC1 and CC2 each pulled down with 5.1 kOhm ([guide](https://docs.espressif.com/projects/esp-iot-solution/en/latest/usb/usb_overview/usb_typec_hardware_guide.html)).
   The ESP32-C6-DevKitC-1 schematic is a reference ([schematic](https://dl.espressif.com/dl/schematics/esp32-c6-devkitc-1-schematics.pdf)).
-- **Connector: GCT USB4105-GF-A.** USB Type-C receptacle for USB 2.0, 16 signal contacts (DigiKey counts
-  24 positions including 8 dummy shield contacts), right-angle top-mount SMT with through-hole shell
-  stakes for mechanical strength ([DigiKey](https://www.digikey.com/en/products/detail/gct/USB4105-GF-A/11198441),
-  [Farnell datasheet](https://www.farnell.com/datasheets/3187780.pdf)).
-  Listings disagree on the current rating (5 A vs 6.25 A) and mating cycles (10,000 vs 20,000).
-  Irrelevant here, because USB only carries data and the board draws no VBUS power. Check the
-  footprint against the GCT datasheet before layout.
+- **Connector (chosen): GCT USB4105-GF-A**, DigiKey 2073-USB4105-GF-ACT-ND (cut tape). USB Type-C receptacle
+  for USB 2.0, SMT, PCB top mount, 16 signal contacts (DigiKey counts 24 positions including 8 dummy shield
+  contacts), through-hole shell stakes for mechanical strength.
+  Product specification: GCT USB4105 Rev. A3 (2023-02-27), stored locally in `hardware/datasheets/`
+  (`usb4105-spec.pdf`).
+- **Figures from the specification** (this resolves the earlier listing conflicts):
+  - Current rating: 5 A for the VBUS pins together, 6.25 A for the GND pins together, 1.25 A for VCONN,
+    0.25 A per pin for all other pins. D+/D- and CC carry microamps to milliamps, so there is a large margin.
+  - Voltage rating 48 V DC, operating temperature -40 to +85 C.
+  - Durability 20,000 mating cycles.
+  - Lead-free reflow, peak temperature 255 C (time above 217 C up to 60 s, above 250 C up to 5 s).
+- **Footprint (checked in the local KiCad 10 library):** `Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal`
+  is the right one. Its description points to the GCT drawing (`https://gct.co/files/drawings/usb4105.pdf`) and its
+  tags list `USB4105-GF-A` explicitly. It has the 16 signal pads (`A1`, `A4` to `A9`, `A12`, `B1`, `B4` to `B9`, `B12`),
+  four shell pads `SH` (through hole) and two non-plated positioning holes. The `xx` stands for the plating
+  and packaging variants, so the `-GF-A` we order is included.
+  The product specification itself has no drawing. Compare the footprint with the GCT drawing once before
+  ordering PCBs, as for any library footprint.
+- **Symbol (checked in the local KiCad 10 library):** `Connector:USB_C_Receptacle_USB2.0_16P` ("USB 2.0-only 16P
+  Type-C Receptacle connector"). Its pin numbers match the footprint pads one to one: `A1`, `A4` to `A9`, `A12`,
+  `B1`, `B4` to `B9`, `B12` and `SH`. The footprint has four `SH` pads, which KiCad connects to the single `SH` pin.
+  The 14P symbol is not needed.
+- **Pins to wire:** `A6`/`B6` (D+) and `A7`/`B7` (D-) together to the ESD device and the ESP32 (GPIO13 = D+,
+  GPIO12 = D-), 5.1 kOhm from `A5` (CC1) and `B5` (CC2) to GND, shell and GND pins to GND, VBUS
+  (`A4`, `A9`, `B4`, `B9`) only to the ESD part and optionally a detect divider. This is the standard USB Type-C
+  pinout; confirm it against the drawing.
 - VBUS is not connected to the 3.3 V supply (decision). Route VBUS only through a series resistor to a
   GPIO divider if USB detection is wanted, otherwise leave it unconnected apart from the ESD part.
 
@@ -270,14 +289,45 @@ Generic parts, no research needed beyond the schematic calculation:
 
 ## DIP switch
 
-- 6-position SPST, SMD, half-pitch (1.27 mm). Candidates from the search:
-  [CTS 218-6LPSTJ](https://www.digikey.com/en/products/detail/cts-electrocomponents/218-6LPSTJ/5223857),
-  C&K TDA06H0SB1, CUI DS05-127-2-06BK-SMT-TR (9.19 x 5.4 x 2.4 mm), Littelfuse TDB06H0SB1R (2.3 mm high),
-  Omron A6H6102PM. Contact rating about 25 mA at 24 VDC, plenty for 3.3 V logic.
-- Choose by actuator type (raised actuators are easier to set with a fingernail or a small tool than
-  flush ones) and by the footprint. These are all listing figures, no manufacturer datasheet was read.
-- Silkscreen: label DIP1 to DIP6 and print the coding table from `firmware/README.md` next to the switch.
-- DIP6 stays unused (spare). Do not connect it, or tie it to a spare GPIO for later use.
+**Chosen: CTS 218-6LPSRF**, DigiKey 119-218-6LPSRFCT-ND (cut tape), orderable according to the user.
+Datasheet: CTS Series 218, Rev. F (2025-11-20), stored locally in `hardware/datasheets/`.
+
+Part number `218-6LPSRF`, decoded with the ordering table:
+
+| Code | Meaning |
+|------|---------|
+| `6` | 6 switch positions |
+| `LP` | low-profile actuator (prevents accidental actuation) |
+| `S` | bottom epoxy seal |
+| (no `T`) | no top tape seal |
+| (no `J`) | gull-wing terminals |
+| `R` | tape and reel packaging (DigiKey sells cut tape of it) |
+| `F` | ships with all switches OFF |
+
+Key figures (the PDF text extraction of the electrical table was partly garbled; check the table in the PDF):
+
+- SPST, contact resistance 100 mOhm max, actuation life 1,000 cycles, capacitance 10 pF.
+- Switching rating 25 mA at 24 VDC. Our load is microamps at 3.3 V, so there is a large margin.
+- Operating temperature -55 to +85 C, MSL 1, maximum reflow temperature 250 C for 30 s, AEC-Q200.
+- All switches ship OFF, so an unprogrammed board reads `00` (Matter over Wi-Fi) and mode `000` (software).
+
+Mechanical data and land pattern (gull wing, 6 positions, from the datasheet drawing):
+
+- Body width 5.8 mm, length 8.79 mm, height 2.65 mm max, stand-off 0.1 mm, width over the leads 8.44 mm (+-0.2).
+- Pad layout: 1.27 mm pitch, pad width 0.51 mm, pad length 0.76 mm, distance between the pad rows 8.89 mm.
+  Check this against the CTS land pattern when you pick or draw the KiCad footprint.
+- Tape and reel: 16 mm carrier. Not relevant for assembly by hand.
+
+Design consequences:
+
+- **No top tape seal:** the part is sealed at the bottom only. Do not wash the board and do not spray-clean it
+  after soldering. Use no-clean flux, otherwise flux or liquid can get into the switch.
+- **Wiring:** one pad row to GND, the other to GPIO18 to GPIO22 (DIP1 to DIP5) with the internal pull-ups.
+  Switch ON = contact closed = GPIO low = bit 1. DIP6 stays unconnected (spare). Verify the pin numbering of
+  the 12 pads against the drawing: pad `n` of one row is the other end of switch `n`.
+- **Silkscreen:** label `DIP1` to `DIP6` and `ON`, and print the coding table from `firmware/README.md`
+  next to the switch.
+- Replaces the CTS 218-6LPSTJ (J-bend, top tape seal) from the first search.
 
 ## Tactile switches (BOOT, RESET)
 
@@ -302,6 +352,6 @@ Generic parts, no research needed beyond the schematic calculation:
 
 ## Still to do before the schematic
 
-- Read the manufacturer datasheets for the chosen parts (footprints, ratings), especially
-  the DIP switch and USB4105. The gate driver and the output FET are done.
+- Compare the KiCad footprints (USB4105, DIP switch, TO-252) with the manufacturer drawings. The gate driver,
+  output FET, DIP switch and USB connector are chosen.
 - Decide the status LED colour.
