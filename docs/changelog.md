@@ -9,6 +9,7 @@
 - Added ESP-IDF firmware scaffold: `loader`, `matter_app`, `zigbee_app`, shared `rgbww_core` component and partition table.
 - Restricted supply voltage to 12 V and 24 V (no 5 V), added undervoltage lockout.
 - Decided ripple strategy for the input bulk capacitor: electrolytic `C2` plus three ceramic capacitors at the output stage.
+- Added DIP switch footprint (CTS 218-6LPSRF) to the project library.
 - Researched buck inductor and capacitors (Bourns SRN4018-6R8M, Panasonic EEE-FK1J101P, ceramics).
 - Added project library with the LMR36006 symbol and VQFN-HR-12 footprint (`hardware/lib/`).
 - Added schematic plan (`docs/schematic-plan.md`), chose a yellow status LED, raised the bulk capacitor rating to 63 V.

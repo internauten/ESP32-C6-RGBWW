@@ -1,0 +1,188 @@
+(footprint "SW_DIP_SPSTx06_Slide_CTS-218-6LP_GullWing_P1.27mm"
+	(version 20260206)
+	(generator "pcbnew")
+	(layer "F.Cu")
+	(descr "CTS series 218 half-pitch SMD DIP switch, 6 positions, gull-wing terminals, low-profile actuator (218-6LPSRF). Land pattern from the CTS datasheet 218 Rev. F: pitch 1.27 mm, pad 0.51 x 0.76 mm, pad rows 8.89 mm apart (outer edges). Switch n connects pad n and pad 13-n.")
+	(tags "SMD DIP switch CTS 218 half pitch 1.27mm gull wing")
+	(property "Reference" "REF**"
+		(at 0 -5.6 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "SW_DIP_SPSTx06_Slide_CTS-218-6LP_GullWing_P1.27mm"
+		(at 0 5.6 0)
+		(layer "F.Fab")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -4.395 -2.9)
+		(end 4.395 -2.9)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+	)
+	(fp_line
+		(start 4.395 -2.9)
+		(end 4.395 2.9)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+	)
+	(fp_line
+		(start 4.395 2.9)
+		(end -4.395 2.9)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+	)
+	(fp_line
+		(start -4.395 2.9)
+		(end -4.395 -2.9)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+	)
+	(fp_line
+		(start -4.395 -2.9)
+		(end 4.395 -2.9)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start -4.395 2.9)
+		(end 4.395 2.9)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start -4.7 3.685)
+		(end -4.7 4.445)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start -4.65 -4.7)
+		(end 4.65 -4.7)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+	)
+	(fp_line
+		(start 4.65 -4.7)
+		(end 4.65 4.7)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+	)
+	(fp_line
+		(start 4.65 4.7)
+		(end -4.65 4.7)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+	)
+	(fp_line
+		(start -4.65 4.7)
+		(end -4.65 -4.7)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+	)
+	(pad "1" smd rect
+		(at -3.175 4.065)
+		(size 0.51 0.76)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "2" smd rect
+		(at -1.905 4.065)
+		(size 0.51 0.76)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "3" smd rect
+		(at -0.635 4.065)
+		(size 0.51 0.76)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "4" smd rect
+		(at 0.635 4.065)
+		(size 0.51 0.76)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "5" smd rect
+		(at 1.905 4.065)
+		(size 0.51 0.76)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "6" smd rect
+		(at 3.175 4.065)
+		(size 0.51 0.76)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "12" smd rect
+		(at -3.175 -4.065)
+		(size 0.51 0.76)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "11" smd rect
+		(at -1.905 -4.065)
+		(size 0.51 0.76)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "10" smd rect
+		(at -0.635 -4.065)
+		(size 0.51 0.76)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "9" smd rect
+		(at 0.635 -4.065)
+		(size 0.51 0.76)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "8" smd rect
+		(at 1.905 -4.065)
+		(size 0.51 0.76)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "7" smd rect
+		(at 3.175 -4.065)
+		(size 0.51 0.76)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+)

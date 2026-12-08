@@ -366,8 +366,14 @@ Key figures (the PDF text extraction of the electrical table was partly garbled;
 Mechanical data and land pattern (gull wing, 6 positions, from the datasheet drawing):
 
 - Body width 5.8 mm, length 8.79 mm, height 2.65 mm max, stand-off 0.1 mm, width over the leads 8.44 mm (+-0.2).
-- Pad layout: 1.27 mm pitch, pad width 0.51 mm, pad length 0.76 mm, distance between the pad rows 8.89 mm.
-  Check this against the CTS land pattern when you pick or draw the KiCad footprint.
+- Pad layout: 1.27 mm pitch, pad width 0.51 mm, pad length 0.76 mm. The 8.89 mm dimension runs from the outer edge
+  of one pad row to the outer edge of the other (the extension lines in the drawing start at the pad edges), so the
+  pad centres are 8.13 mm apart. This fits the gull-wing foot: lead tips at 8.44 mm total span, feet ending inside
+  the pads.
+- **Footprint:** `rgbww:SW_DIP_SPSTx06_Slide_CTS-218-6LP_GullWing_P1.27mm` in the project library `hardware/lib/rgbww.pretty/`.
+  Pads 1 to 6 on one row (left to right), pads 12 to 7 on the opposite row, so switch `n` connects pad `n` and pad `13 - n`,
+  as in the KiCad symbol `Switch:SW_DIP_x06`. This numbering is the usual DIP convention. The CTS drawing only shows
+  the numbers 1 to 12 along one edge, so check the numbering against the actual part (continuity test) on the first board.
 - Tape and reel: 16 mm carrier. Not relevant for assembly by hand.
 
 Design consequences:

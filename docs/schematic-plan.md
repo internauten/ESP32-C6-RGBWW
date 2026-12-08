@@ -120,7 +120,7 @@ Checks:
 | `C20` | capacitor | 1 uF | `EN` to GND (reset delay) |
 | `SW1` | tactile switch, 4.5 x 4.5 mm | RESET | `EN` to GND |
 | `SW2` | tactile switch, 4.5 x 4.5 mm | BOOT | `GPIO9` to GND |
-| `SW3` | DIP switch CTS 218-6LPSRF | 6 positions | one side GND, other side `DIP1..DIP5`, DIP6 unconnected |
+| `SW3` | DIP switch CTS 218-6LPSRF | 6 positions | symbol `Switch:SW_DIP_x06`, footprint `rgbww:SW_DIP_SPSTx06_...`; pins 7 to 12 to GND, pins 1 to 5 (via the facing pins) to `DIP1..DIP5`, DIP6 unconnected |
 | `R31` | resistor | 470 Ohm | GPIO23 to the LED |
 | `D5` | LED, yellow, 0603 | Wurth WL-SMCW 150060YS75000 | anode towards the resistor, cathode to GND |
 
@@ -187,7 +187,7 @@ Unused driver: `INB` of `U4` to GND, `OUTB` open.
 |------|--------|--------|
 | `LMR36006` symbol and footprint | VQFN-HR 12, 2 x 3 mm, RNX0012B | **done**, in the project library `hardware/lib/` (see below) |
 | NMOS with pin order G, D, S | TO-252 pin numbers | use `Device:Q_NMOS` and set the pin mapping by hand, or draw a variant |
-| DIP switch footprint, half pitch, 6 positions | CTS 218, 1.27 mm pitch | draw a footprint (pad 0.51 x 0.76 mm, rows 8.89 mm apart, see [components.md](components.md)) |
+| DIP switch footprint, half pitch, 6 positions | CTS 218, 1.27 mm pitch | **done**, `rgbww:SW_DIP_SPSTx06_Slide_CTS-218-6LP_GullWing_P1.27mm` (see below) |
 | Inductor 6.8 uH footprint | depends on the chosen inductor | choose the inductor first |
 
 ## Project library
@@ -208,10 +208,15 @@ The library tables `hardware/sym-lib-table` and `hardware/fp-lib-table` register
 - Both files were loaded with `kicad-cli` (KiCad 10) without errors. The footprint still needs a visual check
   in the KiCad footprint editor and a 3D model if you want one.
 
+- **DIP switch footprint:** `SW_DIP_SPSTx06_Slide_CTS-218-6LP_GullWing_P1.27mm`, written from the land pattern in the
+  CTS datasheet (pad 0.51 x 0.76 mm, 1.27 mm pitch, 8.89 mm from outer pad edge to outer pad edge). Use it with the
+  KiCad symbol `Switch:SW_DIP_x06`, whose pins 1 to 6 face pins 12 to 7. Loaded with `kicad-cli` without errors.
+  The pin numbering of the real part is to be confirmed on the first board.
+
 ## Next steps
 
 1. Check the SRN4018-6R8M datasheet (Isat) and the ceramic capacitors' DC bias; decide the ripple strategy for `C2`.
-2. Draw the DIP switch footprint (the `LMR36006` symbol and footprint exist in `hardware/lib/`).
+2. Generate the KiCad project and sheets (the `LMR36006` symbol and footprint and the DIP switch footprint exist in `hardware/lib/`).
 3. Draw the sheets in KiCad 10 and run the electrical rules check.
 4. Prototype: measure the ripple on `VIN` and the temperature of `C2` at full current.
 5. Update the GPIO tables if the schematic changes them (`firmware/components/rgbww_core/Kconfig`).
