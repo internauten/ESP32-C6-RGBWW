@@ -34,7 +34,7 @@ menu "RGBWW core"
 
         config RGBWW_PWM_CH4_GPIO
             int "Channel 4 GPIO (C / cold white)"
-            default 10
+            default 14
 
     endmenu
 

@@ -81,7 +81,8 @@ drain to the channel terminal.
 
 N-FET requirements:
 
-- Vds of at least 40 V (24 V plus spikes from long, inductive strip wiring).
+- Vds of at least 60 V: the TVS clamps up to 45.4 V, and a 40 V part would be exceeded (see
+  [components.md](components.md)). Strip wiring spikes add to that.
 - Rds(on) of 30 mOhm or less, specified at 4.5 V and 10 V (the gate sees about 8.5 V). The gate is driven by a
   driver stage from a regulated gate rail `VG` (about 8.5 V), not directly from the ESP32,
   because no suitable 40 V power FET with 3.3 V specification exists (see [components.md](components.md)).
@@ -116,13 +117,13 @@ Decide after a first prototype.
 
 ## Proposed GPIO assignment
 
-To be verified against the ESP32-C6-MINI-1 datasheet (which pins are exposed, and
-which are strapping pins). GPIO4, 5, 8, 9 and 15 are strapping pins and are avoided
-for the DIP switch.
+Checked against the ESP32-C6-MINI-1 datasheet v1.5 (pin table, section 3). GPIO4, 5, 8, 9 and 15 are
+strapping pins and are avoided for the DIP switch. GPIO10 and GPIO11 are **not** exposed on the
+module, so they cannot be used.
 
 | Function | GPIO |
 |----------|------|
-| PWM channel 1..5 (R, G, B, W, C) | 0, 1, 2, 3, 10 |
+| PWM channel 1..5 (R, G, B, W, C) | 0, 1, 2, 3, 14 |
 | DIP1..DIP5 | 18, 19, 20, 21, 22 |
 | Status LED | 23 |
 | BOOT button | 9 |
@@ -138,7 +139,6 @@ the schematic changes.
   see [components.md](components.md).
 - Final choice of every part (check datasheets, availability, price). Research results
   are in [components.md](components.md).
-- Which of the proposed GPIOs are really exposed on the module.
 - Board size and enclosure.
 - Per-channel output clamp: needed or not.
 - Software power limit: without current measurement the firmware can only enforce

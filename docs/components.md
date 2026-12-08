@@ -12,12 +12,14 @@ Status: `found` = figures seen in a listing, `open` = no suitable part found yet
 |----------|-----------|--------|
 | 3.3 V buck | TI LMR36006 | found |
 | Reverse-polarity P-FET | Diodes DMP4013LFG (or the `Q` automotive variant) | found, check datasheet revision |
-| Output N-FET | Diodes DMTH4007LK3 with gate driver (e.g. UCC27524 class) | found, driver not yet checked |
+| Output N-FET | needs Vds of 60 V (DMTH4007LK3 is only 40 V) with gate driver UCC27524A | 60 V part **open**, driver checked |
 | Fuse | Schurter 3413.0327 (8 A, 1206, slow-blow) or Littelfuse 0458008 | found, check time-lag class |
 | Screw terminals | Molex 39544 (5.08 mm) or Phoenix Contact MKKDSNH 1.5 | found |
-| TVS diode | SMBJ28A class | not researched |
-| USB ESD | USBLC6-2SC6 class | not researched |
-| Module | ESP32-C6-MINI-1-N4 | pin table not checked |
+| TVS diode | SMBJ28A (600 W, DO-214AA) | found, check manufacturer datasheet |
+| USB ESD | ST USBLC6-2SC6 | found |
+| USB-C receptacle | 16-pin USB 2.0 type, 5.1 kOhm on CC1/CC2 | part not chosen |
+| Gate rail `VG` | NPN follower + 9.1 V Zener, or small LDO | generic parts, not researched |
+| Module | ESP32-C6-MINI-1-N4 | pin table checked |
 
 ## 3.3 V buck: TI LMR36006
 
@@ -32,6 +34,26 @@ Status: `found` = figures seen in a listing, `open` = no suitable part found yet
   ([LMR36006-Q1](https://www.ti.com/lit/gpn/lmr36006-q1)). A fixed-3.3 V ordering code for the non-Q part was not confirmed.
 - 600 mA is close to the 500 mA budget. Look at a higher-current member of the same family if
   the real measured peak (Wi-Fi transmit) is high.
+
+Datasheet details (SNVSB48C, read from the PDF):
+
+- **Variants:** the 1 MHz part is LMR36006B, the 2.1 MHz part is LMR36006C, both adjustable output,
+  PFM mode. Suffix `RNXR` = 3000 pieces, `RNXT` = 250 pieces (tape and reel). The datasheet lists no fixed
+  3.3 V ordering code for the non-automotive part, so use the adjustable output with a divider.
+- **Package:** VQFN-HR 2 mm x 3 mm, 12 pins, leadless (HotRod). **It cannot be hand-soldered.** It needs
+  reflow or a PCB assembly service. This matters for prototypes.
+- **Design 1 in the datasheet** is a 12 V to 24 V input, 3.3 V, 0 A to 0.6 A converter with
+  the LMR36006B: RFBT = 100 kOhm, RFBB = 43.2 kOhm (the table in section 9 lists 43.3 kOhm for the
+  detailed example), 10 uH inductor (45 mOhm), 1 x 15 uF output capacitor.
+- **Typical component table, 3.3 V, 1 MHz:** L = 6.8 uH, output capacitor 2 x 15 uF (minimum 1 x 15 uF),
+  input 4.7 uF + 2 x 220 nF (the 220 nF at 100 V rating, X7R), CFF = 20 pF.
+- **Inductor saturation current:** at least the high-side current limit, typically 1 A (0.8 to 1.2 A), so
+  choose 1.2 A or more.
+- **Enable divider (undervoltage lockout):** the enable pin turns the output on at 1.157 V min / 1.231 V typ /
+  1.3 V max (rising) with 110 mV hysteresis, and may be connected directly to VIN (do not float).
+  For about 9 V: RENtop = 160 kOhm, RENbottom = 24.9 kOhm gives 9.1 V typical (8.6 V to 9.7 V over the
+  tolerance), switching off about 0.8 V lower. This is below the minimum supply of 10.7 V.
+- **Power-good pin** exists. It can drive an ESP32 input for monitoring, optional.
 
 ## Reverse-polarity P-FET: Diodes DMP4013LFG
 
@@ -139,16 +161,62 @@ Alternative named by TI: UCC27624 (up to 30 V VDD). Not needed with an 8.4 V rai
 
 ## ESP32-C6-MINI-1
 
-- Espressif names MTMS, MTDI, GPIO8, GPIO9 and GPIO15 as strapping pins
-  ([DevKitM-1 documentation](https://documentation.espressif.com/esp-dev-kits/en/latest/esp32c6/esp32-c6-devkitm-1/index.html)).
-  MTMS and MTDI are GPIO4 and GPIO5. The DIP switch GPIOs (18 to 22) avoid them.
-- The pin table of the module was **not** retrieved. Check which of GPIO 0 to 3, 10, 12, 13 and 18 to 23
-  are exposed on the module in the
-  [ESP32-C6-MINI-1 datasheet](https://documentation.espressif.com/esp32-c6-mini-1_mini-1u_datasheet_en.html), section "Pin Definitions".
+Source: [ESP32-C6-MINI-1 & MINI-1U datasheet v1.5](https://www.espressif.com/sites/default/files/documentation/esp32-c6-mini-1_datasheet_en.pdf),
+section 3 and 4 (read from the PDF).
+
+- **Exposed GPIOs:** 0 to 9, 12 to 15, 16 and 17 (UART0 as `TXD0`/`RXD0`), 18 to 23.
+  **GPIO10 and GPIO11 are not exposed.** The earlier proposal used GPIO10 for PWM channel 5; it is now GPIO14.
+- **Strapping pins:** MTMS (GPIO4), MTDI (GPIO5), GPIO8, GPIO9 and GPIO15. The DIP switch GPIOs (18 to 22)
+  avoid them. GPIO9 is the BOOT button input (default internal pull-up).
+- **USB:** `IO12` = USB D-, `IO13` = USB D+.
+- **EN:** must not float. Add the usual pull-up with an RC network and the RESET button.
+- Other GPIOs carry JTAG or flash-related functions on the module only as alternative functions,
+  nothing blocks their use as plain GPIO here: 0, 1 (32 kHz crystal pins, unused), 6, 7 (MTCK, MTDO).
+
+## TVS diode
+
+- SMBJ28A: 600 W (10/1000 us), unidirectional, DO-214AA (SMB). Standoff voltage 28 V, breakdown
+  31.1 V to 35.8 V, maximum clamping voltage 45.4 V at about 13 A. Ipp differs slightly between
+  manufacturers (13.2 A to 13.8 A)
+  ([Diodes](https://diodes.com/part/view/SMBJ28A), [ST](https://www.st.com/en/protections-and-emi-filters/smbj28a.html),
+  [Littelfuse via DigiKey](https://www.digikey.com/en/products/detail/littelfuse-inc/SMBJ28A/286002)).
+- 28 V standoff is above the highest supply (24 V +10 % = 26.4 V), so it does not conduct in normal use.
+- **Conflict with the 40 V output FETs.** The TVS clamps at up to 45.4 V, and an output FET that is
+  switched off sees the full rail voltage between drain and source. A 40 V FET (DMTH4007LK3) can be
+  exceeded during a clamped surge. Options:
+  1. Use **60 V output FETs** (and check the P-FET: with the FET on, its Vds is about 0 V, so its 40 V rating
+     only matters if it is off, which is the reverse-polarity case, where the TVS clamps near -0.7 V).
+  2. Use a lower-clamp TVS (SMBJ26A: standoff 26 V, clamp about 42 V). The standoff is then close to the
+     26.4 V maximum supply, so leakage rises at the top of the range. Not recommended.
+  Recommendation: option 1. Re-check the FET choice (Vds 60 V, still 4.5 V-specified) and the
+  gate driver (unchanged). The LMR36006 (66 V transients) and the fuse (63 V DC) are not affected.
+
+## USB: ESD protection and connector
+
+- ST USBLC6-2SC6 (SOT-23-6): 3.5 pF maximum capacitance, clamping 17 V maximum at 5 A (8/20 us), IEC 61000-4-2 level 4
+  (15 kV air, 8 kV contact) ([ST](https://www.st.com/en/product/USBLC6-2),
+  [datasheet](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5338/USBLC6-2SC6.pdf)).
+- Espressif's USB-C hardware guide: a device with USB 2.0 data uses a 16-pin (or 12-pin) receptacle,
+  CC1 and CC2 each pulled down with 5.1 kOhm ([guide](https://docs.espressif.com/projects/esp-iot-solution/en/latest/usb/usb_overview/usb_typec_hardware_guide.html)).
+  The ESP32-C6-DevKitC-1 schematic is a reference ([schematic](https://dl.espressif.com/dl/schematics/esp32-c6-devkitc-1-schematics.pdf)).
+- Connector part not chosen. Look for a 16-pin USB 2.0 SMD receptacle with through-hole shell tabs for
+  mechanical strength. Candidate families (not verified): GCT USB4105, Molex 2169900001 (mid-mount).
+  Check pin count and mounting style in the datasheet.
+- VBUS is not connected to the 3.3 V supply (decision). Route VBUS only through a series resistor to a
+  GPIO divider if USB detection is wanted, otherwise leave it unconnected apart from the ESD part.
+
+## Gate rail `VG`
+
+Generic parts, no research needed beyond the schematic calculation:
+
+- Zener-referenced NPN follower: 9.1 V Zener (e.g. a BZX84-C9V1 class SOT-23 part) from the base to ground,
+  bias resistor from VIN to the base, NPN pass transistor with Vceo of 40 V or more (e.g. an MMBT3904 class part)
+  and 8.4 V at the emitter. Load about 2.5 mA, so power in the transistor at 24 V is about 40 mW.
+- Alternative: a small high-voltage LDO set to 8 V to 9 V.
+- Add the decoupling capacitors listed in the driver section.
 
 ## Still to research
 
-- TVS diode (SMBJ28A class): clamping voltage and package.
-- USB-C receptacle and ESD device.
-- Inductor and capacitors for the LMR36006 (from the datasheet design procedure).
-- Status LED, DIP switch (6 positions, SMD or through hole), tactile buttons.
+- Choose a 60 V output FET (see TVS section).
+- DIP switch (6 positions, SMD or through hole) and tactile buttons.
+- Status LED.
