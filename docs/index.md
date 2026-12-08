@@ -20,7 +20,11 @@ Design notes for the ESP32-C6 RGBWW PWM controller.
 - OTA updates: how are the two images updated independently?
 - DIP-switch coding: the firmware assumes 5 positions (2 for protocol, 3 for mode), see `firmware/README.md`. Confirm for the PCB.
 - Should the loader run on every boot (bootloader hook) instead of each image checking the DIP switch itself?
-- Target board size / form factor?
+- Target board size / form factor? (see also open points in [hardware.md](hardware.md))
+
+## Pages
+
+- [Hardware design](hardware.md): decisions, power stage, supply, GPIO assignment
 
 ## Planned sections
 

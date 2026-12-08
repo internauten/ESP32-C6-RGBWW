@@ -1,0 +1,128 @@
+# Hardware design
+
+Starting point for the KiCad schematic. All part numbers are **candidates**: every
+value below still has to be checked against the current datasheet before it is
+placed in the schematic.
+
+## Decisions
+
+| Topic | Decision |
+|-------|----------|
+| Module | ESP32-C6-MINI-1, 4 MB flash (`-N4`), on-board antenna |
+| LED connection | Common anode, 5 low-side N-channel MOSFETs |
+| Input connector | Screw terminal, 2 poles (VIN, GND), 5.08 mm pitch, rated for 6 A or more |
+| Output connector | Screw terminals, 6 poles: common `+V` and channels 1 to 5 |
+| DIP switch | 6 positions, 5 used (2 protocol, 3 mode), 1 spare |
+| Programming | USB-C on the board (data only), BOOT and RESET buttons |
+| Status | One status LED on a GPIO |
+| USB power | USB is data only. VBUS does not power the board, so flashing needs VIN. |
+
+Not decided yet: board size and enclosure.
+
+## Block diagram
+
+```text
+VIN 5..24 V --[fuse]--[reverse-polarity P-FET]--+-- TVS
+                                                |
+                                +---------------+---------------+
+                                |                               |
+                          buck 3.3 V                    +V terminal (to strips)
+                                |
+                          ESP32-C6-MINI-1 --GPIO--> 5 x gate driver network --> 5 x N-FET --> CH1..CH5 terminals
+                                |
+              DIP switch, BOOT/RESET, status LED, USB-C (D+/D-)
+```
+
+## Power input
+
+- **Current budget:** 6 A total, so 30 W at 5 V, 72 W at 12 V and 144 W at 24 V.
+- **Fuse:** a fuse rated for 24 V DC or more, with a rating above 6 A so that normal
+  operation does not stress it (about 8 A, slow-blow). Check the DC voltage rating
+  and the hold current at the board's operating temperature. With no current
+  measurement, the fuse is the only protection against a short circuit.
+- **Reverse polarity:** P-channel MOSFET in the positive rail, gate pulled to GND
+  through a resistor and limited by a Zener diode (gate-source voltage must stay
+  inside the FET's limit at 24 V). Requirements: Vds of 40 V or more, Rds(on)
+  of about 15 mOhm or less at Vgs = -10 V. At 6 A that is around 0.5 W. A Schottky
+  diode is not suitable: at 6 A it would dissipate roughly 3 W.
+- **TVS diode:** unidirectional, standoff voltage at least 28 V (e.g. SMBJ28A class).
+  Its clamping voltage is about 45 V, so every part behind it must withstand that.
+  This drives the choice of the buck converter below.
+- **Bulk capacitance:** low-ESR electrolytic or polymer plus ceramics at the input,
+  rated for at least 35 V.
+
+## 3.3 V supply
+
+- Load: ESP32-C6 with radio. Plan for 500 mA peak (module, LEDs, USB circuitry).
+- The buck converter must accept the TVS clamping voltage (about 45 V) at its input
+  without damage. A part limited to 28 V is **not** sufficient.
+- Candidates to check: TI LMR36006 (60 V, 600 mA) or a similar 60 V part. Verify
+  minimum input voltage (must work from 5 V), output current and the inductor and
+  capacitor values from the datasheet.
+- Add a small bulk capacitor near the module (22 uF or more) for Wi-Fi transmit bursts.
+
+## Output stage (5 channels)
+
+Each channel: GPIO -> series resistor (about 100 Ohm) -> gate; pull-down at the gate
+(about 10 kOhm) so the output stays off while the ESP32 boots; N-FET low-side;
+drain to the channel terminal.
+
+N-FET requirements:
+
+- Vds of at least 40 V (24 V plus spikes from long, inductive strip wiring).
+- Fully enhanced at a gate voltage of 3.3 V: check that Rds(on) is **specified at
+  Vgs of 2.5 V or 3.3 V**, with 30 mOhm or less. Do not rely on a 10 V rating.
+- Power package with a thermal pad (DPAK, PowerPAK or similar), not SOT-23.
+- Loss at 6 A with 20 mOhm is I^2 R = 0.72 W for one channel. Since the total is
+  limited to 6 A, the worst case for the whole board stays near that value.
+
+PWM: 4 kHz and 12 bit as a starting point (see `firmware/components/rgbww_core/Kconfig`).
+Check flicker and audible noise against the chosen strip.
+
+Optional per channel: a small TVS or clamp at the terminal for inductive spikes.
+Decide after a first prototype.
+
+## PCB hints
+
+- 6 A on an outer 1 oz layer needs about 3.6 mm trace width for a 10 K rise
+  (IPC-2221 estimate). Use copper pours, and consider 2 oz copper.
+- Keep the high-current loops (VIN, FETs, terminals) short and away from the antenna.
+- Keep the area around the module antenna free of copper, as required by the module
+  datasheet.
+- Screw terminal pitch 5.08 mm. Check clearance and creepage for 24 V (not critical,
+  but keep generous spacing).
+
+## DIP switch, buttons, status LED, USB
+
+- DIP: switches to GND, internal pull-ups in the ESP32 (closed = 1). Coding is
+  described in `firmware/README.md`.
+- BOOT button on GPIO9 (strapping pin) and RESET button on EN with an RC network.
+- USB-C receptacle with 5.1 kOhm resistors on both CC pins and an ESD protection
+  device on D+/D- (e.g. USBLC6-2SC6 class). D+/D- go to GPIO13/GPIO12 (USB serial/JTAG).
+- Status LED with a series resistor on a free GPIO.
+
+## Proposed GPIO assignment
+
+To be verified against the ESP32-C6-MINI-1 datasheet (which pins are exposed, and
+which are strapping pins). GPIO4, 5, 8, 9 and 15 are strapping pins and are avoided
+for the DIP switch.
+
+| Function | GPIO |
+|----------|------|
+| PWM channel 1..5 (R, G, B, W, C) | 0, 1, 2, 3, 10 |
+| DIP1..DIP5 | 18, 19, 20, 21, 22 |
+| Status LED | 23 |
+| BOOT button | 9 |
+| USB D- / D+ | 12 / 13 |
+
+The firmware defaults in `rgbww_core/Kconfig` follow this table. Update both when
+the schematic changes.
+
+## Open points
+
+- Final choice of every part (check datasheets, availability, price).
+- Which of the proposed GPIOs are really exposed on the module.
+- Board size and enclosure.
+- Per-channel output clamp: needed or not.
+- Software power limit: without current measurement the firmware can only enforce
+  a configured limit, it cannot measure the real strip current.

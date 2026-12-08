@@ -45,23 +45,23 @@ menu "RGBWW core"
         # Pin numbers are placeholders until the schematic is final.
         config RGBWW_DIP1_GPIO
             int "DIP1 GPIO (protocol bit 0)"
-            default 4
+            default 18
 
         config RGBWW_DIP2_GPIO
             int "DIP2 GPIO (protocol bit 1)"
-            default 5
+            default 19
 
         config RGBWW_DIP3_GPIO
             int "DIP3 GPIO (mode bit 0)"
-            default 6
+            default 20
 
         config RGBWW_DIP4_GPIO
             int "DIP4 GPIO (mode bit 1)"
-            default 7
+            default 21
 
         config RGBWW_DIP5_GPIO
             int "DIP5 GPIO (mode bit 2)"
-            default 18
+            default 22
 
     endmenu
 
