@@ -441,6 +441,22 @@
     [
       "cf4b63e9-081e-537d-86c9-b08e261cc864",
       "power_in"
+    ],
+    [
+      "7e3b54ce-416c-5198-9047-759e6d03cf8c",
+      "supply"
+    ],
+    [
+      "86acb4fc-a360-59f3-9bb9-ae064a12b283",
+      "mcu"
+    ],
+    [
+      "579a97d1-12b9-5dc2-b060-ee453e958d92",
+      "usb"
+    ],
+    [
+      "c3806627-8655-59a7-b110-f3e85bfdd24f",
+      "outputs"
     ]
   ],
   "text_variables": {},

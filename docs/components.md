@@ -334,7 +334,7 @@ section 3 and 4 (read from the PDF).
 Generic parts, no research needed beyond the schematic calculation:
 
 - Zener-referenced NPN follower: 9.1 V Zener (e.g. a BZX84-C9V1 class SOT-23 part) from the base to ground,
-  bias resistor from VIN to the base, NPN pass transistor with Vceo of 40 V or more (e.g. an MMBT3904 class part)
+  bias resistor from VIN to the base, NPN pass transistor with Vceo above the TVS clamp voltage (BC846B, 65 V; a 40 V part such as the MMBT3904 is too low)
   and 8.4 V at the emitter. Load about 2.5 mA, so power in the transistor at 24 V is about 40 mW.
 - Alternative: a small high-voltage LDO set to 8 V to 9 V.
 - Add the decoupling capacitors listed in the driver section.

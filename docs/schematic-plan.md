@@ -23,12 +23,14 @@ One hierarchical sheet per block, so each block fits on one page:
 
 | Net | Meaning |
 |-----|---------|
-| `VIN_RAW` | input terminal, after the fuse, before the P-FET |
+| `VIN_TERM` | input terminal, before the fuse |
+| `VIN_RAW` | after the fuse, before the P-FET |
 | `VIN` | protected input (after the P-FET and the TVS), 10.7 V to 26.4 V |
 | `GND` | ground |
 | `+3V3` | 3.3 V rail |
 | `VG` | gate drive rail, about 8.4 V |
 | `EN_BUCK` | enable divider output |
+| `GATE_Q1` | gate of the P-FET `Q1` (with `R1` and `D2`) |
 | `CH1..CH5` | output channels (drain of the output FETs) |
 | `PWM1..PWM5` | PWM signals from the ESP32 (GPIO0, 1, 2, 3, 14) |
 | `GATE1..GATE5` | gate drive after the series resistors |
@@ -38,7 +40,7 @@ One hierarchical sheet per block, so each block fits on one page:
 
 ## `power_in`
 
-Order along the supply path: terminal, fuse, P-FET, TVS. The TVS sits **behind** the P-FET.
+Order along the supply path: terminal (`VIN_TERM`), fuse, P-FET (`VIN_RAW`), TVS. The TVS sits **behind** the P-FET.
 With reversed polarity the P-FET blocks, so the TVS (which is forward-biased in reverse) does
 not pull current through the fuse.
 
@@ -46,7 +48,7 @@ not pull current through the fuse.
 |-----|------|-------|-------|
 | `J1` | screw terminal, 5.08 mm, 2 pole | VIN, GND | Phoenix MKDS-1,5-2-5.08 footprint in KiCad |
 | `F1` | fuse, 1206 | 8 A slow-blow, 63 V DC | Schurter 3413.0327 class, see [components.md](components.md) |
-| `Q1` | DMP4013LFG (P-FET) | 40 V, 13 mOhm at -10 V | source towards `VIN`, drain towards `VIN_RAW` |
+| `Q1` | DMP4013LFG (P-FET) | 40 V, 13 mOhm at -10 V | source towards `VIN`, drain towards `VIN_RAW`. Footprint `Diodes_PowerDI3333-8`: pads 1 to 3 source, 4 gate, 5 drain (large pad), checked. The symbol is `DMP3013SFV`, only the pin layout is used |
 | `R1` | resistor | 47 kOhm | gate to GND |
 | `D2` | Zener diode | 12 V | from gate (anode) to source (cathode): limits Vgs to -12 V |
 | `D1` | TVS SMBJ28A | 28 V standoff | `VIN` to GND, after `Q1` |
@@ -99,7 +101,7 @@ Checks:
 |-----|------|-------|-------|
 | `D3` | Zener diode | 9.1 V | base reference |
 | `R7` | resistor | 2.7 kOhm, 0805 | `VIN` to the base of `Q2` and the Zener |
-| `Q2` | NPN, Vceo at least 40 V | emitter follower | collector `VIN`, base to `D3`, emitter `VG` |
+| `Q2` | BC846B (SOT-23, Vceo 65 V) | emitter follower | collector `VIN`, base to `D3`, emitter `VG` |
 | `C13` | capacitor | 10 uF, 16 V | `VG` to GND |
 
 Checks:
@@ -109,7 +111,8 @@ Checks:
   (2.5 mA load / hFE).
 - At 24 V input: (24 - 9.1) / 2.7 kOhm = 5.5 mA, Zener loss 50 mW, resistor loss 82 mW. Use an 0805 (0.25 W).
 - Transistor loss at 24 V: (24 - 8.4) V x 2.5 mA = 39 mW.
-- Add a small series resistor (about 10 Ohm) in the base if the follower oscillates with the 10 uF load.
+- Vceo of `Q2` is 65 V (BC846B instead of BC847B, 45 V), so the clamp voltage of the TVS `D1` (about 45 V at peak pulse current) stays inside the rating.
+- Add a small series resistor (about 10 Ohm) in the base if the follower oscillates with the 10 uF load. No footprint is reserved for it yet, add one when the PCB is laid out.
 
 ## `mcu`
 
@@ -217,6 +220,6 @@ The library tables `hardware/sym-lib-table` and `hardware/fp-lib-table` register
 
 1. Check the SRN4018-6R8M datasheet (Isat) and the ceramic capacitors' DC bias; decide the ripple strategy for `C2`.
 2. **Done:** KiCad project and all five sheets generated, ERC without messages.
-3. Tidy the sheets in KiCad (arrange parts, add wires if wanted), check footprint pad mapping of `Q1` (PowerDI3333-8 pads 6 to 8) and start the PCB.
+3. **Done:** sheets tidied, content checked (ERC clean, nets compared with this plan, `Q1` pad mapping checked). Start the PCB.
 4. Prototype: measure the ripple on `VIN` and the temperature of `C2` at full current.
 5. Update the GPIO tables if the schematic changes them (`firmware/components/rgbww_core/Kconfig`).
