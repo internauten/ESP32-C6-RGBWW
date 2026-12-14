@@ -3439,7 +3439,7 @@
 				)
 			)
 		)
-		(property "Footprint" "RF_Module:ESP32-C6-MINI-1"
+		(property "Footprint" "rgbww:ESP32-C6-MINI-1"
 			(at 212.09 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -3779,8 +3779,9 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "6x DIP Switch, Single Pole Single Throw (SPST) switch, small symbol"
 			(at 256.54 66.04 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
